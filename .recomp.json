@@ -1,0 +1,13 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "U.N. Squadron",
+  "system": "SNES",
+  "type": "recomp",
+  "toolchain": "snesrecomp",
+  "status": "exploring",
+  "project": "UNSquadronSNESRecomp",
+  "original": {
+    "region": "USA",
+    "sha1": "a2dd48574b9f7a49977c91d12d5c52c17c2c82aa"
+  }
+}
