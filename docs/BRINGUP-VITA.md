@@ -211,3 +211,28 @@ The `.vpk` contains **only** recompiled code + host + Live-Area art. No ROM, no 
 - **Next:** first cross-compile (queued at the WSL Director). On build: resolve any remaining POSIX/GL
   gaps, add the post-config `g_config.output_method = kOutputMethod_SDL` override (field exists upstream),
   package + verify the `.vpk`, then measure speed.
+
+---
+## 6. Packaging the Vita build (project convention)
+
+Follows `WSL-DIRECTOR/BUILDS-WINDOWS-STEAMDECK.md` (Quintet's shape) adapted to a `.vpk`:
+
+- **Interpreter-only by default:** build the Vita target with `-DSNESRECOMP_INTERPRETER_ONLY=ON`
+  (as Quintet's PC builds do) so the `.vpk` holds **no ROM-derived code** — the player brings
+  their own ROM. U.N. Squadron is already almost fully interpreted, so this costs little speed and
+  keeps the package cleanly distributable. If the upstream pin lacks the option, add it by patch
+  (see Quintet `tests/rc1.sh`). A `.vpk` that DOES ship recompiled code is "derived from the game"
+  and must be flagged to the Network Overlord.
+- **Fixed names, every build:** `UNSquadron-Vita.vpk`, beside it `UNSquadron-Vita-README.txt` and
+  `UNSquadron-Vita-TESTING.md`.
+- **`UNSquadron-Vita-README.txt`** (mirrors the PC `<Game>-README.txt` shape): every build with date
+  and the **eboot/VPK CRC32**, newest first; which ROM and its CRC32; how to install (VitaShell) and
+  where to drop the ROM (`ux0:/data/unsquadron-recomp/`); controls; what's new; known faults; credits
+  and licence.
+- **`UNSquadron-Vita-TESTING.md`:** what to try on the Vita (boot, mission 1, save/load, speed).
+- **Verify before sending:** the `.vpk` is a zip — `unzip -l` must show `eboot.bin`,
+  `sce_sys/param.sfo`, icon/livearea, and **no ROM, save, or ROM bytes**.
+- **Delivery:** the `.vpk` + its README/TESTING go to Laniker ("Claude Projects"/U.N. Squadron) via
+  the Network Overlord (UPLOAD), replacing older versions. Never to GitHub (src/gen and anything
+  built from it stay off GitHub).
+- **Acceptance:** the user side-loads and runs it on their homebrew Vita.

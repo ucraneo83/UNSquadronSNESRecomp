@@ -163,7 +163,7 @@ if(VITA)
     if(_vmin LESS 10)
         set(_vmin "0${_vmin}")
     endif()
-    vita_create_vpk(UNSquadron-Recomp.vpk UNSQ00001 eboot.bin
+    vita_create_vpk(UNSquadron-Vita.vpk UNSQ00001 eboot.bin
         VERSION ${_vmaj}.${_vmin}
         NAME "U.N. Squadron"
         FILE ${_v}/sce_sys/icon0.png sce_sys/icon0.png
