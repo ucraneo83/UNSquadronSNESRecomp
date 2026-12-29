@@ -236,3 +236,29 @@ Follows `WSL-DIRECTOR/BUILDS-WINDOWS-STEAMDECK.md` (Quintet's shape) adapted to 
   the Network Overlord (UPLOAD), replacing older versions. Never to GitHub (src/gen and anything
   built from it stay off GitHub).
 - **Acceptance:** the user side-loads and runs it on their homebrew Vita.
+
+---
+## ✅ BUILT (2026-12-29)
+`build-vita/UNSquadron-Vita.vpk` built cleanly. Contents: `eboot.bin` (1.88 MB),
+`sce_sys/param.sfo`, icon0 + livearea. **No ROM/save/game data.** VPK 1.8 MB,
+CRC32 `46AB7111`; eboot CRC32 `BC2606A1`.
+
+Exact gaps fixed to build on VitaSDK (all on the `vita-port` branches; portable
+copies in `patches/vita/`):
+1. **Launcher skipped on Vita** (`if(NOT VITA)` around `recomp_target_launcher_ui`)
+   + `snesrecomp_codegen_host_none.c` — the Dear ImGui launcher needs desktop GL;
+   the Vita boots straight to the game (console pattern, mirrors babel-recomp).
+2. **`SSIZE_MAX`** undefined in `recomp-persistence-core/atomic_file.c` — newlib;
+   guarded `#define SSIZE_MAX LONG_MAX`.
+3. **Link stubs** (`vita_stubs.c`): no-op desktop-GL symbols (`snesrecomp_opengl_*`,
+   `OpenGLRenderer_*`) + ENOSYS stubs for `dup2/execv/posix_spawn/readlink/waitpid`
+   (newlib has no fork/exec).
+4. **Renderer:** `host_main.c` forces `g_config.output_method = kOutputMethod_SDL`
+   on Vita → GXM-backed SDL_Renderer; the desktop-GL path is never executed.
+5. `src/gen` (ROM-derived, gitignored) copied from the local build; **not committed**.
+   This pilot eboot contains recompiled code → "derived from the game": Laniker
+   only (via Network Overlord), never GitHub.
+
+**Not yet done:** run on real Vita hardware (user has a homebrew Vita); measure
+speed (interpreter-heavy → the key viability question); real Live-Area art;
+optional clean interpreter-only/setup-host variant for free distribution.
