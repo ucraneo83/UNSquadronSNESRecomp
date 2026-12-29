@@ -15,7 +15,7 @@ A side-scrolling shooter by Capcom, running as a native program.
 
 **Build 5, 2026-12-29 (Steam Deck and Windows).** Checked by script on Ubuntu:
 intro, title screen, target map, shop, and the first four missions with their bosses (build 4),
-with sound being produced; the first part also on Windows (build 4). No missing-code errors in those runs. Compared with Mesen and Snes9x
+with sound being produced; the first part also on Windows. No missing-code errors in those runs. Compared with Mesen and Snes9x
 over the first 70 seconds: same picture and sound, apart from fade rounding and
 one frame of loading time; and with Snes9x at more than 100 points of the four missions:
 same picture. Save states were loaded and played on: memory stays the same as without them.

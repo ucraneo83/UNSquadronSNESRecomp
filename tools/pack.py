@@ -75,8 +75,8 @@ CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
   open, change, close, and the choice is kept for the next start.
 
 NOT CHECKED YET
-  The start window, a real controller, how it sounds, rewind, build 5 on
-  Windows, and the game after the fourth mission.
+  The start window, a real controller, how it sounds, rewind, and the
+  game after the fourth mission.
 
 CREDITS AND LICENCE
   Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The
