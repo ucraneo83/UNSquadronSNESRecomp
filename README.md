@@ -127,8 +127,8 @@ Single player.
 - [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) and
   [recomp-ui](https://github.com/mstan/recomp-ui) by their authors: the
   recompiler, the SNES runtime, the launcher and this project's template.
-- The settings menu (`src/quintet_menu.*`), its hooks in the engine patch and the
-  Steam Deck library fix come from the Quintet Enhanced Recomp project. The menu
+- The settings menu (`src/quintet_menu.*`), its hooks in the engine patch, the
+  flicker detector (`src/flash_flicker.h`) and the Steam Deck library fix come from the Quintet Enhanced Recomp project. The menu
   grew out of Soul Blazer's `sb_menu.c` by NineKain. PolyForm Noncommercial 1.0.0.
 - What this project adds to them was built with Claude, from Anthropic, under
   the maintainer's supervision.

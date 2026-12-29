@@ -11,6 +11,7 @@
 #include "game_host.h"
 #include "mod_runtime.h"
 #include "recomp_flash_guard.h"
+#include "flash_flicker.h"
 #include "recomp_launcher.h"
 #include "quintet_menu.h"
 
@@ -27,7 +28,14 @@ static int s_frame = -1, s_width, s_height;
 enum { kCalmFrames = 45 };
 static int s_calm;
 
+/* The filter limits each step, not the whole swing, so slower flicker (3 to 10 flashes a second) stayed visible.
+ * While the picture flickers it gets a much smaller step (flash_flicker.h, from Quintet Enhanced Recomp). */
+static FlashFlicker s_flicker;
+static int s_limit = kRecompFlashGuardStandard;
+
 static int soften(uint8_t *picture, int width, int height, size_t row) {
+    const int flicker = FlashFlicker_Frame(&s_flicker, picture, width, height, row);
+    recomp_flash_guard_set_limit(s_guard, flicker && s_limit > kFlickerStep ? kFlickerStep : s_limit);
     if (recomp_flash_guard_apply(s_guard, picture, width, height, row)) {
         s_calm = 0;
         return 1;
@@ -69,6 +77,7 @@ static int draw_frame(uint8_t *dst, size_t pitch, const uint8_t *field,
 /* Reset, a loaded state: the picture before is not the one before this one. */
 void ReducedFlashingForget(void) {
     recomp_flash_guard_reset(s_guard);
+    memset(&s_flicker, 0, sizeof s_flicker);
     s_calm = 0;
     s_frame = -1;
 }
@@ -90,7 +99,7 @@ static void activate(void) {
             "reduced-flashing", "strength", strength, sizeof strength) &&
         strcmp(strength, "maximum") == 0)
         limit = kRecompFlashGuardMaximum;
-    recomp_flash_guard_set_limit(s_guard, limit);
+    s_limit = limit;
     ReducedFlashingForget();
     g_game_host.draw_frame = draw_frame;
     fprintf(stderr, "[reduced flashing] active, limit %d\n", limit);
