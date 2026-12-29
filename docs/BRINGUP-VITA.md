@@ -70,6 +70,13 @@ Branches are already created: `vita-port` in both the superproject and the
 / `if(VITA)`), so the desktop/Android build is untouched. Reference source:
 `~/quintet/babel/snesrecomp/...` (the babel-recomp fork).
 
+> **Building from the public repo (outsiders):** the pushed `vita-port` branch pins the
+> `snesrecomp` and `recomp-persistence-core` submodules at their **upstream** commits — the
+> Vita framework changes exist only in the author's local submodule clone, NOT on the public
+> repo. After `git submodule update --init --recursive`, apply the portable patches: 
+> `patches/vita/snesrecomp.patch` inside `snesrecomp/`, and `patches/vita/recomp-persistence-core.patch`
+> inside `snesrecomp/external/shared-cores/recomp-persistence-core/`. Then configure/build per section 3.
+
 ### 2a. New file: `snesrecomp/runner/src/desktop/vita_host.c`
 Vita start-up: sets CPU/GPU clocks (ScePower), creates `ux0:/data/unsquadron-recomp/`,
 copies the bundled data from `app0:/bundle/` once per version, applies `env.txt`
