@@ -13,13 +13,19 @@ A side-scrolling shooter by Capcom, running as a native program.
 
 ## Status
 
-**Build 2, 2026-12-29 (Steam Deck and Windows).** Checked by script on Ubuntu and
+**Build 3, 2026-12-29 (Steam Deck and Windows).** Checked by script on Ubuntu and
 Windows: intro, title screen, target map, shop, and part of the first mission
 (flying, shooting, scoring, losing a plane, back to the map), with sound being
-produced. No missing-code errors in those runs.
+produced. No missing-code errors in those runs. Compared with Mesen and Snes9x
+over the first 70 seconds: same picture and sound, apart from fade rounding and
+one frame of loading time.
 
-Not checked yet: the rest of the game, a comparison of picture and sound
-against an emulator, a real Steam Deck, the start window and a real controller.
+**Settings menu:** Select + L3, Esc or Insert. **Reduced flashing** is on its
+ACCESSIBILITY page and off by default. In the part of the first mission that
+was measured it removed the one large flash. It is no guarantee for people with
+photosensitive epilepsy, and small flashes stay.
+
+Not checked yet: the rest of the game, a real Steam Deck, the start window and a real controller.
 These builds run all game code in the framework's interpreter, so they hold no
 code made from the game. How they are built: [docs/BUILD.md](docs/BUILD.md).
 
@@ -121,6 +127,9 @@ Single player.
 - [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) and
   [recomp-ui](https://github.com/mstan/recomp-ui) by their authors: the
   recompiler, the SNES runtime, the launcher and this project's template.
+- The settings menu (`src/quintet_menu.*`), its hooks in the engine patch and the
+  Steam Deck library fix come from the Quintet Enhanced Recomp project. The menu
+  grew out of Soul Blazer's `sb_menu.c` by NineKain. PolyForm Noncommercial 1.0.0.
 - What this project adds to them was built with Claude, from Anthropic, under
   the maintainer's supervision.
 - U.N. Squadron belongs to its rights holders. No claim is made over the game.

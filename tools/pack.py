@@ -21,9 +21,11 @@ readme=f'''U.N. SQUADRON - PC AND STEAM DECK PORT
 ======================================
 
 Builds (CRC32 of the program)
-  Build 2, 2026-12-29: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
-    New: first Steam Deck version. The programs hold no code made from the game.
-  Build 1, 2026-12-29: Windows 028A1731 (replaced)
+  Build 3, 2026-12-29: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
+    New: a settings menu in the game (Select + L3); an option for reduced
+    flashing, off by default; colours of the title screen.
+  Build 2, 2026-12-29: first Steam Deck version, no code made from the game.
+  Build 1, 2026-12-29: Windows only.
 
 WHAT YOU NEED
   Your own ROM: U.N. Squadron (USA).sfc, 1 MB, CRC32 231F0F67.
@@ -42,15 +44,23 @@ WINDOWS
   warn about an unknown program.
 
 CONTROLS
-  Controller: same places as on the Super Nintendo; can be changed in the start
-  window.
+  Settings menu: Select + L3, or Esc or Insert. The game pauses behind it.
+  Save states: Select + R. Rewind: Select + R3. Buttons and keys can be
+  changed in the menu under CONTROLS.
+  Controller: same places as on the Super Nintendo.
   Keyboard: arrows, Z = B, X = A, A = Y, S = X, C = L, V = R, Enter = Start,
-  right Shift = Select. F7 save states, F8 rewind, Tab fast forward,
-  Alt+Enter full screen.
+  right Shift = Select. Tab fast forward, Alt+Enter full screen.
+
+REDUCED FLASHING
+  Settings menu > ACCESSIBILITY, or the Mods page of the start window. Off by
+  default. It softens sudden flashes of the whole screen; during one, the
+  picture can trail for a few frames. It lowers the risk but is no guarantee
+  for people with photosensitive epilepsy. Small flashes stay.
 
 CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
   Title, pilot choice, map, shop and part of the first mission. Windows holds 60
-  pictures a second in the normal graphics mode.
+  pictures a second in the normal graphics mode. The settings menu, by script:
+  open, change, close, and the choice is kept for the next start.
 
 NOT CHECKED YET
   The start window, a real controller, how it sounds, save states, rewind, and
@@ -58,7 +68,9 @@ NOT CHECKED YET
 
 CREDITS AND LICENCE
   Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The
-  library fix for the Steam Deck comes from the Quintet Enhanced Recomp project.
+  settings menu and the library fix for the Steam Deck come from the Quintet
+  Enhanced Recomp project; the menu grew out of Soul Blazer's by NineKain
+  (PolyForm Noncommercial 1.0.0).
   See the "licenses" folder.
   What this project adds was built with Claude, from Anthropic, under the
   maintainer's supervision. Licence: PolyForm Noncommercial 1.0.0.

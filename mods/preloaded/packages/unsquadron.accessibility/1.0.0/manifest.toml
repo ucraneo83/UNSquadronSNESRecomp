@@ -1,0 +1,39 @@
+format_version = 1
+id = "unsquadron.accessibility"
+version = "1.0.0"
+name = "Accessibility"
+author = "U.N. Squadron Recomp"
+description = "Options for comfort and safety. All are off until you turn them on."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "unsquadron-usa"
+rom_sha256 = "0b155a54b6134601fc0791252a63ca73efd522667c3d6fd7a44f5b3c500039d7"
+
+[[feature]]
+id = "reduced-flashing"
+name = "Reduced flashing"
+description = "Softens sudden full-screen flashes. It lowers the risk, but it is no guarantee for people with photosensitive epilepsy, and small flashes stay."
+group = "Accessibility"
+default_enabled = false
+
+[[option]]
+feature = "reduced-flashing"
+id = "strength"
+label = "Strength"
+type = "choice"
+default = "standard"
+
+[[option.choice]]
+value = "standard"
+label = "Standard"
+
+[[option.choice]]
+value = "maximum"
+label = "Maximum"
+
+[[plugin]]
+feature = "reduced-flashing"
+id = "unsquadron.reduced-flashing"

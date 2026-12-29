@@ -1,9 +1,10 @@
 # Building the Steam Deck and Windows versions
 
 Both are built in WSL from a clean clone with its submodules, and hold no code
-made from the game. First apply the engine patch:
+made from the game. First apply the engine patch (the build without ROM-made
+code, and the hooks for the settings menu):
 
-    git -C snesrecomp apply ../patches/snesrecomp-interpreter-only.patch
+    git -C snesrecomp apply ../patches/snesrecomp-host.patch
 
 Common options: `-G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_INTERPRETER_ONLY=ON`.
 SDL3 (the default) is linked in; the launcher does not compile with SDL2 at the

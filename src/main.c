@@ -25,7 +25,8 @@
  * complete list of hooks and what each is for.
  */
 
-#include "host_main.h"
+#include "game_host.h"
+#include "quintet_menu.h"
 #include "game_rtl.h"
 #include "snesrecomp_rom_identity.h"  /* generated from rom_identity.txt */
 
@@ -42,7 +43,10 @@
 #define SNES_GAME_VERSION "dev"
 #endif
 
-static const SnesDesktopHostGame kGameHost = {
+extern const QmGame kMenuGame;
+static void MenuFrame(const SnesDesktopHostFrameStats *stats) { (void)stats; Qm_Frame(); }
+
+SnesDesktopHostGame g_game_host = {
     .display_name        = "U.N. Squadron",
     .window_title        = "U.N. Squadron",
     .region              = SNESRECOMP_ROM_REGION,
@@ -56,6 +60,14 @@ static const SnesDesktopHostGame kGameHost = {
     /* Battery-backed SRAM shows the launcher's SAVES panel. Leave NULL for a
      * title without one. The path is exe-relative. */
     .sram_path           = "saves/save.srm",
+    .on_reset            = ReducedFlashingForget,
+    /* The settings menu: Select + L3, Escape or Insert. */
+    .after_run_frame     = MenuFrame,
+    .menu_hotkey         = SDLK_INSERT,
+    .menu_open           = Qm_Open,
+    .menu_is_open        = Qm_IsOpen,
+    .menu_event          = Qm_Event,
+    .menu_panel          = Qm_Panel,
 };
 
 #ifndef __ANDROID__
@@ -63,5 +75,6 @@ static const SnesDesktopHostGame kGameHost = {
 #endif
 int main(int argc, char **argv)
 {
-    return snesrecomp_desktop_main(&kGameHost, argc, argv);
+    Qm_Install(&kMenuGame);
+    return snesrecomp_desktop_main(&g_game_host, argc, argv);
 }

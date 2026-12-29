@@ -1,0 +1,251 @@
+diff --git a/runner/runner.cmake b/runner/runner.cmake
+index 001b69cf..1e7fa2e3 100644
+--- a/runner/runner.cmake
++++ b/runner/runner.cmake
+@@ -950,7 +950,16 @@ option(SNESRECOMP_SETUP_HOST
+ # gen directory with the option OFF is still a hard configure error, because
+ # that is a developer who forgot to regenerate, and a silent fallback there
+ # would hand them a binary that cannot play and does not say why.
++option(SNESRECOMP_INTERPRETER_ONLY
++    "Playable build with no recompiled code: nothing in it is derived from a ROM" OFF)
+ function(snesrecomp_target_generated_code target gen_dir)
++    if(SNESRECOMP_INTERPRETER_ONLY)
++        target_sources(${target} PRIVATE
++            ${SNESRECOMP_RUNNER_ROOT}/src/setup_host_dispatch.c)
++        target_compile_definitions(${target} PRIVATE SNESRECOMP_INTERPRETER_ONLY=1)
++        message(STATUS "${target}: INTERPRETER ONLY -- no recompiled code linked")
++        return()
++    endif()
+     file(GLOB _gen_sources CONFIGURE_DEPENDS "${gen_dir}/*.c")
+     if(_gen_sources)
+         if(SNESRECOMP_SETUP_HOST)
+diff --git a/runner/src/desktop/host_api.h b/runner/src/desktop/host_api.h
+index d39a48b5..69e50d3e 100644
+--- a/runner/src/desktop/host_api.h
++++ b/runner/src/desktop/host_api.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <stddef.h>
+ 
+ /*
+  * host_api.h — exported API symbols for dependent projects.
+@@ -106,3 +107,16 @@ void snesrecomp_set_window_scale(int scale);
+ /* The window scale currently in effect: 1..kMaxWindowScale (10).  Ignored
+  * while the window is fullscreen, but it is what the windowed window uses. */
+ int snesrecomp_get_window_scale(void);
++
++/* For a game's settings menu (from the Quintet Enhanced Recomp project). */
++void snesrecomp_set_volume(int percent);
++void snesrecomp_set_linear_filtering(int on);
++int  snesrecomp_get_linear_filtering(void);
++void snesrecomp_set_no_sprite_limits(int on);
++int  snesrecomp_get_no_sprite_limits(void);
++void snesrecomp_open_savestates(void);
++void snesrecomp_open_game_menu(void);
++void snesrecomp_reset_game(void);
++void snesrecomp_window_size(int *w, int *h);
++int  snesrecomp_vsync_modes(void);
++int  snesrecomp_pad_guid(char *out, size_t cap);
+diff --git a/runner/src/desktop/host_main.c b/runner/src/desktop/host_main.c
+index 21d22c2b..b0e33819 100644
+--- a/runner/src/desktop/host_main.c
++++ b/runner/src/desktop/host_main.c
+@@ -717,6 +717,8 @@ static struct RendererFuncs g_renderer_funcs;
+ 
+ /* Set by the hotkeys; consumed once in the frame loop. */
+ static int g_savestate_menu_hotkey;
++static int g_game_menu_hotkey;       /* SnesDesktopHostGame.menu_* */
++static bool g_game_menu_active;
+ static bool g_state_menu_pad_hotkey;
+ static bool g_state_menu_pad_armed;
+ static bool g_state_menu_pad_was_held;
+@@ -2976,7 +2978,10 @@ static void PresentFrozenWithOverlay(void) {
+   const uint32_t *panel = NULL;
+   int pw = 0, ph = 0;
+   int is_menu = snes_savestate_menu_overlay_image(&panel, &pw, &ph) && panel;
+-  if (!is_menu && !(snes_rewind_overlay_image(&panel, &pw, &ph) && panel))
++  if (g_game_menu_active && g_game->menu_panel) {
++    panel = g_game->menu_panel(&pw, &ph);
++    is_menu = panel != NULL;
++  } else if (!is_menu && !(snes_rewind_overlay_image(&panel, &pw, &ph) && panel))
+     panel = NULL;
+   const char *inspector_dump = NULL;
+ #if SNESRECOMP_TRACE
+@@ -3165,6 +3170,43 @@ static void RunSavestateMenuLoop(bool *running) {
+                          frames);
+ }
+ 
++/* The game's own settings menu (SnesDesktopHostGame.menu_*): the guest stands still and the menu's panel is
++ * shown over the last picture. */
++static void RunGameMenuLoop(bool *running) {
++  host_report_breadcrumb("game menu OPEN - guest frozen until it closes");
++  SetOverlayModal(true);
++  g_game_menu_active = true;
++  SetAudioPaused(true);
++  g_game->menu_open();
++  while (g_game->menu_is_open() && *running) {
++    SDL_Event event;
++    while (SDL_PollEvent(&event)) {
++      if (event.type == SDL_QUIT) { *running = false; continue; }
++      int btn = -1;
++      if (event.type == SDL_CONTROLLERBUTTONDOWN)
++        btn = RemapSdlButton(SNESRECOMP_SDL_EVENT_BUTTON(event));
++      if (g_game->menu_event) g_game->menu_event(&event, btn);
++      if (event.type == SDL_KEYDOWN) continue;
++      if (event.type == SDL_KEYUP) {
++        HandleInput(SNESRECOMP_SDL_EVENT_KEY(event), SNESRECOMP_SDL_EVENT_MOD(event), false);
++        continue;
++      }
++      (void)HandleDeviceEvent(&event);
++    }
++    PollLocalControls(snesrecomp_sdl_get_keyboard_state());
++    g_game_menu_hotkey = 0;
++    PresentFrozenWithOverlay();
++    SDL_Delay(8);
++  }
++  g_game_menu_active = false;
++  SetOverlayModal(false);
++  if (g_config_dirty) { WriteConfigFile(g_active_config_file); g_config_dirty = false; }
++  ResetAudioTimeline();
++  SetAudioPaused(g_paused);
++  OverlayNoteClosed();
++  host_report_breadcrumb("game menu CLOSED - guest resuming");
++}
++
+ static void RewindKeyDown(int key, int repeat) {
+   (void)repeat;
+   /* An arrow bound to the d-pad already reaches the pad word, where
+@@ -5267,7 +5309,7 @@ static int desktop_main(const SnesDesktopHostGame *game, int argc, char **argv)
+ #endif
+   PadGestureConfigure(&g_rewind_gesture, g_config.rewind_gesture, "Select+R3",
+                       "rewind", "RewindGesture");
+-  if (game->in_game_launcher)
++  if (game->in_game_launcher || game->menu_open)
+     PadGestureConfigure(&g_launcher_gesture, g_config.launcher_gesture,
+                         "Select+L3", "launcher", "LauncherGesture");
+   tier2_capture_configure(args.expose_coverage_mod || g_config.expose_coverage_mod,
+@@ -6333,7 +6375,7 @@ static int desktop_main(const SnesDesktopHostGame *game, int argc, char **argv)
+       continue;
+     }
+     if (g_paused && !prepare_frame && !g_savestate_menu_hotkey && !g_state_menu_pad_hotkey && !g_rewind_hotkey &&
+-        !g_open_launcher_hotkey) {
++        !g_open_launcher_hotkey && !g_game_menu_hotkey) {
+       g_present_alpha = 1;
+       DrawPpuFrameWithPerf();
+       snes_host_clock_reset(&video_clock, MonotonicSeconds(), g_simulation_hz, presentation_hz);
+@@ -6620,6 +6662,15 @@ static int desktop_main(const SnesDesktopHostGame *game, int argc, char **argv)
+       continue;   /* guest was frozen: no frame to run or present */
+     }
+     g_open_launcher_hotkey = 0;
++    if (game->menu_open && !game->in_game_launcher && PadGesturePressed(&g_launcher_gesture)) g_game_menu_hotkey = 1;
++    if (g_game_menu_hotkey && game->menu_open && !snes_rewind_is_open() && !snes_savestate_menu_is_open()) {
++      g_game_menu_hotkey = 0;
++      RunGameMenuLoop(&running);
++      GameReset();
++      if (!running) break;
++      continue;   /* guest was frozen: no frame to run or present */
++    }
++    g_game_menu_hotkey = 0;
+     if (RunRewindRequest(&running))
+       continue;   /* guest was frozen: no frame to run or present */
+     /* Exactly ONE poll_open per frame: it latches the previous word to edge
+@@ -7175,6 +7226,11 @@ static bool KeyRunsWhileHeld(int cmd) {
+ }
+ 
+ static void HandleInput(int keyCode, int keyMod, bool pressed) {
++  if (g_game && g_game->menu_open && !(keyMod & (KMOD_ALT | KMOD_CTRL | KMOD_SHIFT)) &&
++      ((g_game->menu_hotkey && keyCode == g_game->menu_hotkey) || keyCode == SDLK_ESCAPE)) {
++    if (pressed && !g_game_menu_active) g_game_menu_hotkey = 1;
++    return;
++  }
+   if (g_game && g_game->quick_state_actions) {
+     SDL_Scancode scan = snesrecomp_sdl_scancode_from_key((SDL_Keycode)keyCode);
+     for (int i = 0; i < 2; ++i)
+@@ -7472,6 +7528,45 @@ static void ApplyVolume(void) {
+ #endif
+   g_sdl_audio_mixer_volume = (v * SNESRECOMP_SDL_MIX_MAXVOLUME + 50) / 100;
+ }
++/* Live settings for a game's own menu (host_api.h). */
++void snesrecomp_set_volume(int percent) {
++  g_config.volume = IntMin(IntMax(0, percent), 100);
++  ApplyVolume();
++  g_config_dirty = true;
++}
++void snesrecomp_set_linear_filtering(int on) {
++  g_config.linear_filtering = on != 0;
++  if (g_texture) snesrecomp_sdl_set_texture_linear(g_texture, g_config.linear_filtering);
++  g_config_dirty = true;
++}
++int snesrecomp_get_linear_filtering(void) { return g_config.linear_filtering ? 1 : 0; }
++void snesrecomp_set_no_sprite_limits(int on) {
++  g_config.no_sprite_limits = on != 0;
++  if (on) g_ppu_render_flags |= kPpuRenderFlags_NoSpriteLimits;
++  else g_ppu_render_flags &= ~kPpuRenderFlags_NoSpriteLimits;
++  g_config_dirty = true;
++}
++int snesrecomp_get_no_sprite_limits(void) { return g_config.no_sprite_limits ? 1 : 0; }
++void snesrecomp_open_savestates(void) { g_savestate_menu_hotkey = 1; }
++void snesrecomp_open_game_menu(void) { g_game_menu_hotkey = 1; }
++void snesrecomp_reset_game(void) { HandleCommand(kKeys_Reset, true); }
++void snesrecomp_window_size(int *w, int *h) { SDL_GetWindowSize(g_window, w, h); }
++int snesrecomp_vsync_modes(void) { return 3; }
++/* The first player's controller, as the launcher names it in [Controller.<guid>]. */
++int snesrecomp_pad_guid(char *out, size_t cap) {
++  SDL_Joystick *j = g_gamepad[0].joystick_id != -1 ? SDL_JoystickFromInstanceID(g_gamepad[0].joystick_id) : NULL;
++  out[0] = 0;
++#if SNESRECOMP_SDL3
++  if (j) SDL_GUIDToString(SDL_GetJoystickGUID(j), out, (int)cap);
++#else
++#if SNESRECOMP_SDL3
++  if (j) SDL_GUIDToString(SDL_GetJoystickGUID(j), out, (int)cap);
++#else
++  if (j) SDL_JoystickGetGUIDString(SDL_JoystickGetGUID(j), out, (int)cap);
++#endif
++#endif
++  return out[0] != 0;
++}
+ static void HandleVolumeAdjustment(int volume_adjustment) {
+   g_config.volume = IntMin(IntMax(0, g_config.volume + volume_adjustment * 5), 100);
+   ApplyVolume();
+diff --git a/runner/src/desktop/host_main.h b/runner/src/desktop/host_main.h
+index 670f50c7..68fc7864 100644
+--- a/runner/src/desktop/host_main.h
++++ b/runner/src/desktop/host_main.h
+@@ -44,6 +44,8 @@
+ #include "frame_views.h"
+ struct SnesWidescreenMod;
+ 
++union SDL_Event;   /* menu_event */
++
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+@@ -397,6 +399,15 @@ typedef struct SnesDesktopHostGame {
+    * feature. Zero from it: the Mods page does not offer the feature (a
+    * compositor whose hd_frame never publishes here). NULL: offered. */
+   int (*hd_mode7_supported)(void);
++  /* The game's own settings menu (from the Quintet Enhanced Recomp project). The guest is frozen while it is
++   * open and its panel is shown over the frozen picture. Opened by `menu_hotkey` (an SDL keycode), Escape or
++   * [Controller] LauncherGesture (Select+L3). Not together with in_game_launcher. */
++  int  menu_hotkey;
++  void (*menu_open)(void);
++  int  (*menu_is_open)(void);
++  /* Every SDL event while open. `pad_button` is the kGamepadBtn_* of a button press, else -1. */
++  void (*menu_event)(const union SDL_Event *ev, int pad_button);
++  const uint32_t *(*menu_panel)(int *w, int *h);
+ } SnesDesktopHostGame;
+ 
+ /* The whole program. Returns the process exit code. */
+diff --git a/runner/src/setup_host_dispatch.c b/runner/src/setup_host_dispatch.c
+index 826327da..4bb0e233 100644
+--- a/runner/src/setup_host_dispatch.c
++++ b/runner/src/setup_host_dispatch.c
+@@ -20,7 +20,7 @@
+ 
+ #include "cpu_state.h"
+ 
+-#if !defined(SNESRECOMP_SETUP_HOST)
++#if !defined(SNESRECOMP_SETUP_HOST) && !defined(SNESRECOMP_INTERPRETER_ONLY)
+ #error "setup_host_dispatch.c is only compiled into SNESRECOMP_SETUP_HOST builds"
+ #endif
+ 

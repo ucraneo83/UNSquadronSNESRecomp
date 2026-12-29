@@ -41,6 +41,8 @@ add_executable(UNSquadronSNESRecomp
     src/main.c
     src/host_contract.c
     src/game_rtl.c
+    src/reduced_flashing.c
+    src/quintet_menu.c
     src/gen_stubs.c
 )
 
@@ -119,7 +121,8 @@ include(${RECOMP_UI_ROOT}/recomp_ui.cmake)
 # shows assets/img/boxart.tga by default. EXISTS-guarded in recomp_ui.cmake,
 # so this configures cleanly before any art is fetched.
 recomp_target_launcher_ui(UNSquadronSNESRecomp CONSOLE snes
-    BOXART "${CMAKE_SOURCE_DIR}/launcher_assets/img/boxart.tga")
+    BOXART "${CMAKE_SOURCE_DIR}/launcher_assets/img/boxart.tga"
+    THEME "${CMAKE_SOURCE_DIR}/launcher_assets/theme_game.ini")
 
 # Generate & rebuild from inside the launcher: pick ROM -> recompile locally
 # -> cmake --build -> relaunch. The implementation is the framework's; this
