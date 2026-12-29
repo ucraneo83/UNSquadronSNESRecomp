@@ -3,7 +3,7 @@
 A native recompilation of **U.N. Squadron** (USA), built on
 [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp).
 
-_Add a short description here._
+A side-scrolling shooter by Capcom, running as a native program.
 
 
 
@@ -13,10 +13,15 @@ _Add a short description here._
 
 ## Status
 
-Scaffolded on 2026-12-28 — **not yet a working port.** The layout, build,
-regeneration pipeline, CI, and packaging are wired up; the game does not run
-until the host work in `src/game_rtl.c` is done. See
-[Porting from here](#porting-from-here).
+**First playable build, 2026-12-28 (Linux).** Checked by script, without a
+window: intro, title screen, target map, shop, and part of the first mission
+(flying, shooting, scoring, losing a plane, back to the map), with sound being
+produced. No missing-code errors in those runs.
+
+Not checked yet: the rest of the game, a comparison of picture and sound
+against an emulator, a real window and controller, and a Windows build. Almost
+all game code still runs in the framework's interpreter; little of it is
+native so far.
 
 ## ROM identity
 
@@ -43,6 +48,10 @@ bash tools/regen.sh --rom /path/to/U.N. Squadron (USA).sfc
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
+
+On Linux without the XTEST development package, add `-DSDL_X11_XTEST=OFF` to
+the first `cmake` command. Use the default SDL3: at the pinned version the
+launcher's SDL2 code does not compile.
 
 The ROM does not have to live in the repository — keeping it on your own
 drive is the better habit, and `SNESRECOMP_ROM` sets the path once for a
@@ -106,6 +115,15 @@ The scaffold stops where the game-specific work starts. In rough order:
 ## Multiplayer
 
 Single player.
+
+## Credits
+
+- [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) and
+  [recomp-ui](https://github.com/mstan/recomp-ui) by their authors: the
+  recompiler, the SNES runtime, the launcher and this project's template.
+- What this project adds to them was built with Claude, from Anthropic, under
+  the maintainer's supervision.
+- U.N. Squadron belongs to its rights holders. No claim is made over the game.
 
 ## License
 
