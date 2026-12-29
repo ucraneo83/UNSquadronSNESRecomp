@@ -65,17 +65,23 @@ SDL2-for-Vita port (it provides the GXM-backed `SDL_Renderer`) comes with
 
 ## 2. Framework transplant (the Vita delta) — on the `vita-port` branch
 
-Branches are already created: `vita-port` in both the superproject and the
-`snesrecomp` submodule. The delta is **additive and guarded** (`#if defined(__vita__)`
+The `vita-port` branch lives in the superproject; the `snesrecomp`, `recomp-ui`
+and (nested) `recomp-persistence-core` submodules stay pinned at their **upstream**
+commits, and the Vita delta is applied as the `patches/vita/` patches (below). The delta is **additive and guarded** (`#if defined(__vita__)`
 / `if(VITA)`), so the desktop/Android build is untouched. Reference source:
 `~/quintet/babel/snesrecomp/...` (the babel-recomp fork).
 
 > **Building from the public repo (outsiders):** the pushed `vita-port` branch pins the
 > `snesrecomp` and `recomp-persistence-core` submodules at their **upstream** commits — the
 > Vita framework changes exist only in the author's local submodule clone, NOT on the public
-> repo. After `git submodule update --init --recursive`, apply the portable patches: 
-> `patches/vita/snesrecomp.patch` inside `snesrecomp/`, and `patches/vita/recomp-persistence-core.patch`
-> inside `snesrecomp/external/shared-cores/recomp-persistence-core/`. Then configure/build per section 3.
+> repo (checked: main pins eab7bcb4 / 9814d6c, which exist upstream). After
+> `git submodule update --init --recursive`, apply the three patches from the repo root `$REPO`:
+>   git -C snesrecomp apply $REPO/patches/vita/snesrecomp.patch
+>   git -C recomp-ui apply $REPO/patches/vita/recomp-ui.patch
+>   git -C snesrecomp/external/shared-cores/recomp-persistence-core apply $REPO/patches/vita/recomp-persistence-core.patch
+> Then configure/build per section 3. (snesrecomp.patch = vita_host.c/vita_stubs.c/host_main.c/
+> runner.cmake/codegen_host_none.c; recomp-ui.patch = the 1-line SDL2 launcher test_hidden fix;
+> recomp-persistence-core.patch = the SSIZE_MAX define.)
 
 ### 2a. New file: `snesrecomp/runner/src/desktop/vita_host.c`
 Vita start-up: sets CPU/GPU clocks (ScePower), creates `ux0:/data/unsquadron-recomp/`,
