@@ -1,0 +1,292 @@
+diff --git a/host/snesrecomp_codegen_host_none.c b/host/snesrecomp_codegen_host_none.c
+new file mode 100644
+index 00000000..69bca209
+--- /dev/null
++++ b/host/snesrecomp_codegen_host_none.c
+@@ -0,0 +1,31 @@
++/* snesrecomp_codegen_host for platforms that ship prebuilt (consoles): there
++ * is no CMake, Python or child process to regenerate and rebuild the game,
++ * so the launcher's Generate & rebuild is simply not offered. */
++#include "snesrecomp_codegen_host.h"
++
++#include <stdio.h>
++#include <stdlib.h>
++
++void snesrecomp_codegen_host_apply(RecompLauncherCGameInfo *gi,
++                                   const SnesrecompCodegenHostConfig *cfg)
++{
++    (void)gi; (void)cfg;
++}
++
++int snesrecomp_codegen_host_sources_missing(const SnesrecompCodegenHostConfig *cfg)
++{
++    (void)cfg;
++    return 0;   /* the generated code is compiled in */
++}
++
++void snesrecomp_codegen_host_relaunch_or_exit(const char *rom_path)
++{
++    (void)rom_path;
++    fprintf(stderr, "codegen host: relaunch is not available on this platform\n");
++    exit(0);
++}
++
++void snesrecomp_codegen_host_autowire(RecompLauncherCGameInfo *gi, const char *display_name)
++{
++    (void)gi; (void)display_name;
++}
+diff --git a/runner/runner.cmake b/runner/runner.cmake
+index 001b69cf..62a0d48f 100644
+--- a/runner/runner.cmake
++++ b/runner/runner.cmake
+@@ -1340,6 +1340,13 @@ function(snesrecomp_target_desktop_host target)
+         target_sources(${target} PRIVATE
+             ${SNESRECOMP_RUNNER_ROOT}/src/desktop/android_host.c
+             ${SNESRECOMP_RUNNER_ROOT}/src/desktop/android_present.c)
++    elseif(VITA)
++        # PlayStation Vita: start-up + ux0 data layout. No desktop OpenGL --
++        # the Vita presents through SDL GXM-backed renderer (kOutputMethod_SDL).
++        # vita_stubs.c resolves the desktop-GL and fork/exec symbols the Vita lacks.
++        target_sources(${target} PRIVATE
++            ${SNESRECOMP_RUNNER_ROOT}/src/desktop/vita_host.c
++            ${SNESRECOMP_RUNNER_ROOT}/src/desktop/vita_stubs.c)
+     elseif(NOT SNESRECOMP_SDL_GLES2_ONLY)
+         snesrecomp_target_opengl(${target})
+     endif()
+diff --git a/runner/src/desktop/host_main.c b/runner/src/desktop/host_main.c
+index 21d22c2b..c3cfff03 100644
+--- a/runner/src/desktop/host_main.c
++++ b/runner/src/desktop/host_main.c
+@@ -4968,6 +4968,9 @@ static void HostAfterRunFrame(const SnesDesktopHostGame *game, const SnesDesktop
+ }
+ /* A requested --replay-diagnostic exits 2 unless every recorded execution
+  * matched, whichever path ended the host. */
++#if defined(__vita__)
++const char *Vita_Startup(const char *version);  /* vita_host.c */
++#endif
+ int snesrecomp_desktop_main(const SnesDesktopHostGame *game, int argc, char **argv) {
+ #ifndef SNESRECOMP_APPLICATION_ID
+ #define SNESRECOMP_APPLICATION_ID "snesrecomp"
+@@ -5019,6 +5022,15 @@ static int desktop_main(const SnesDesktopHostGame *game, int argc, char **argv)
+   signal(SIGSEGV, crash_handler);
+ #endif
+   signal(SIGABRT, crash_handler);
++#if defined(__vita__)
++  /* Data lives in ux0:/data/unsquadron-recomp/ (vita_host.c): work there.
++   * No argv on a console, so the data dir is made the working directory. */
++  {
++    const char *dir = Vita_Startup(game && game->build_version ? game->build_version : "dev");
++    if (dir) chdir(dir);
++    setenv("SNESRECOMP_REWIND", "0", 0);
++  }
++#endif
+ #ifdef __ANDROID__
+   /* Match the Java launcher's private storage and host_paths.c. A consumer
+    * can explicitly select a different private root before entering the host. */
+@@ -5656,6 +5668,10 @@ static int desktop_main(const SnesDesktopHostGame *game, int argc, char **argv)
+     HeadlessCapture_OutputSize(&window_width, &window_height);
+   else
+     RendererApply(RendererChoice());
++#if defined(__vita__)
++  /* The Vita has no desktop OpenGL: present through SDL's GXM renderer. */
++  g_config.output_method = kOutputMethod_SDL;
++#endif
+ #if !defined(__ANDROID__) && !SNESRECOMP_SDL_GLES2_ONLY
+   if (g_config.output_method == kOutputMethod_OpenGL) {
+     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+diff --git a/runner/src/desktop/vita_host.c b/runner/src/desktop/vita_host.c
+new file mode 100644
+index 00000000..e125dca1
+--- /dev/null
++++ b/runner/src/desktop/vita_host.c
+@@ -0,0 +1,99 @@
++/* vita_host.c -- PlayStation Vita start-up.
++ *
++ * Everything the game reads "beside the executable" lives in
++ * ux0:/data/unsquadron-recomp/ (the ROM, saves, config, languages/, msu1/, mods/).
++ * The files bundled in the .vpk (app0:/bundle/: i18n/, mods/preloaded/) are
++ * copied there on the first launch of each version; the player's own files
++ * are never touched. The presenter is SDL's (GXM, hardware scaled). */
++#if defined(__vita__)
++#include <psp2/power.h>
++
++#include <dirent.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++#define kDataDir "ux0:/data/unsquadron-recomp"
++#define kBundle "app0:/bundle"
++
++/* The heap newlib may grow to, and the main thread's stack (the host keeps
++ * several kilobyte-sized buffers on it). */
++int _newlib_heap_size_user = 192 * 1024 * 1024;
++unsigned int sceUserMainThreadStackSize = 1024 * 1024;
++
++static void CopyFile(const char *from, const char *to) {
++  FILE *in = fopen(from, "rb");
++  if (!in) return;
++  FILE *out = fopen(to, "wb");
++  if (out) {
++    char buf[16384];
++    size_t n;
++    while ((n = fread(buf, 1, sizeof(buf), in)) > 0) fwrite(buf, 1, n, out);
++    fclose(out);
++  }
++  fclose(in);
++}
++
++static void CopyTree(const char *from, const char *to) {
++  DIR *d = opendir(from);
++  if (!d) return;
++  mkdir(to, 0777);
++  struct dirent *e;
++  while ((e = readdir(d)) != NULL) {
++    if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
++    char src[512], dst[512];
++    snprintf(src, sizeof(src), "%s/%s", from, e->d_name);
++    snprintf(dst, sizeof(dst), "%s/%s", to, e->d_name);
++    struct stat st;
++    if (stat(src, &st) == 0 && S_ISDIR(st.st_mode))
++      CopyTree(src, dst);
++    else
++      CopyFile(src, dst);
++  }
++  closedir(d);
++}
++
++/* Copies the bundled data once per version (a stamp file records it). */
++static void InstallBundle(const char *version) {
++  char stamp[128] = "";
++  FILE *f = fopen(kDataDir "/.bundled", "r");
++  if (f) {
++    if (!fgets(stamp, sizeof(stamp), f)) stamp[0] = 0;
++    fclose(f);
++  }
++  if (!strcmp(stamp, version)) return;
++  CopyTree(kBundle, kDataDir);
++  f = fopen(kDataDir "/.bundled", "w");
++  if (f) {
++    fputs(version, f);
++    fclose(f);
++  }
++}
++
++/* Returns the folder the game works in; the caller makes it the working
++ * directory. A console has no environment, so env.txt (KEY=VALUE lines), if
++ * present, stands in for it: the same diagnostic switches as on a PC. */
++const char *Vita_Startup(const char *version) {
++  scePowerSetArmClockFrequency(444);
++  scePowerSetBusClockFrequency(222);
++  scePowerSetGpuClockFrequency(222);
++  scePowerSetGpuXbarClockFrequency(166);
++  mkdir(kDataDir, 0777);
++  InstallBundle(version ? version : "dev");
++  FILE *f = fopen(kDataDir "/env.txt", "r");
++  if (f) {
++    char line[256];
++    while (fgets(line, sizeof(line), f)) {
++      line[strcspn(line, "\r\n")] = 0;
++      char *eq = strchr(line, '=');
++      if (line[0] == '#' || !eq) continue;
++      *eq = 0;
++      setenv(line, eq + 1, 1);
++    }
++    fclose(f);
++  }
++  return kDataDir;
++}
++#endif /* __vita__ */
+diff --git a/runner/src/desktop/vita_stubs.c b/runner/src/desktop/vita_stubs.c
+new file mode 100755
+index 00000000..2c3f2741
+--- /dev/null
++++ b/runner/src/desktop/vita_stubs.c
+@@ -0,0 +1,52 @@
++/* vita_stubs.c -- link stubs for desktop-only host features on the PS Vita.
++ *
++ * The Vita presents through SDL's GXM-backed renderer (g_config.output_method
++ * is forced to kOutputMethod_SDL in host_main.c), so the desktop-GL presenter
++ * (opengl.c) is never built and never called at runtime. These no-op symbols
++ * satisfy the linker for the GL call sites that remain compiled in.
++ *
++ * The process/filesystem calls are for desktop "relaunch after rebuild" and
++ * external content preparation, which a console does not do; newlib on the
++ * Vita does not provide them, so they resolve here to ENOSYS failures. */
++#if defined(__vita__)
++
++#include <errno.h>
++#include <stdint.h>
++#include <sys/types.h>
++#include <unistd.h>
++#include <sys/wait.h>
++#include <spawn.h>
++
++/* ---- OpenGL presenter (opengl.c not built on Vita); never called at runtime */
++void OpenGLRenderer_Create(void *funcs) { (void)funcs; }
++void OpenGLRenderer_RequestScreenshot(void) {}
++void snesrecomp_opengl_set_vsync(int interval) { (void)interval; }
++void snesrecomp_opengl_capture_frame(uint32_t frame) { (void)frame; }
++void snesrecomp_opengl_set_viewport(void *compute) { (void)compute; }
++void snesrecomp_opengl_set_horizontal_scale(int scale) { (void)scale; }
++void snesrecomp_opengl_video_info(const char **gpu, const char **vendor,
++                                  const char **renderer) {
++  if (gpu) *gpu = "";
++  if (vendor) *vendor = "";
++  if (renderer) *renderer = "";
++}
++int  snesrecomp_opengl_hd_stats(void *stats) { (void)stats; return 0; }
++int  snesrecomp_opengl_shader_loaded(void) { return 0; }
++void snesrecomp_opengl_set_hd(int on) { (void)on; }
++void snesrecomp_opengl_set_hd_surface(void *compose) { (void)compose; }
++void snesrecomp_opengl_set_hd_observer(void *observe) { (void)observe; }
++
++/* ---- process / filesystem (no fork/exec on the Vita) --------------------- */
++int dup2(int oldfd, int newfd) { (void)oldfd; (void)newfd; errno = ENOSYS; return -1; }
++int execv(const char *path, char *const argv[]) { (void)path; (void)argv; errno = ENOSYS; return -1; }
++ssize_t readlink(const char *path, char *buf, size_t bufsiz) { (void)path; (void)buf; (void)bufsiz; errno = ENOSYS; return -1; }
++pid_t waitpid(pid_t pid, int *status, int options) { (void)pid; (void)status; (void)options; errno = ENOSYS; return -1; }
++int posix_spawn(pid_t *pid, const char *path,
++                const posix_spawn_file_actions_t *file_actions,
++                const posix_spawnattr_t *attrp,
++                char *const argv[], char *const envp[]) {
++  (void)pid; (void)path; (void)file_actions; (void)attrp; (void)argv; (void)envp;
++  return ENOSYS;
++}
++
++#endif /* __vita__ */
+diff --git a/runner/src/launcher_picker.c b/runner/src/launcher_picker.c
+index 720b16fd..bde7a4cc 100644
+--- a/runner/src/launcher_picker.c
++++ b/runner/src/launcher_picker.c
+@@ -12,7 +12,7 @@
+ #  endif
+ #endif
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__vita__)
+ /* Run one shell-wrapped native chooser and read its selected path. */
+ static int run_picker_cmd(const char *cmd, char *out, size_t max_len) {
+     FILE *p = popen(cmd, "r");
+@@ -48,7 +48,7 @@ int snesrecomp_pick_rom_file(char *out, size_t max_len) {
+     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY |
+                 OFN_NOCHANGEDIR;
+     return GetOpenFileNameA(&ofn) ? 1 : 0;
+-#else
++#elif !defined(__vita__)
+     out[0] = '\0';
+     static const char *const pickers[] = {
+         "command -v zenity >/dev/null 2>&1 && "
+@@ -72,5 +72,10 @@ int snesrecomp_pick_rom_file(char *out, size_t max_len) {
+             "(install zenity or kdialog), and no cached rom.cfg.\n"
+             "Pass the ROM path as the first argument.\n");
+     return 0;
++#else
++    /* Vita/console: no native file chooser; the launcher's own file
++     * list selects the ROM from ux0:/data/unsquadron-recomp/. */
++    out[0] = '\0';
++    return 0;
+ #endif
+ }

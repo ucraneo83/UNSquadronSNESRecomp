@@ -1,0 +1,14 @@
+diff --git a/src/atomic_file.c b/src/atomic_file.c
+index f934862f..61c39a37 100644
+--- a/src/atomic_file.c
++++ b/src/atomic_file.c
+@@ -6,6 +6,9 @@
+ #include "recomp_persistence/atomic_file.h"
+ #include <errno.h>
+ #include <limits.h>
++#ifndef SSIZE_MAX
++#define SSIZE_MAX LONG_MAX   /* VitaSDK/newlib: undefined; ssize_t is long */
++#endif
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
