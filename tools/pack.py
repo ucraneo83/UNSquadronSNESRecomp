@@ -21,7 +21,9 @@ readme=f'''U.N. SQUADRON - PC AND STEAM DECK PORT
 ======================================
 
 Builds (CRC32 of the program)
-  Build 3, 2026-12-29: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
+  Build 4, 2026-12-29: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
+    New: reduced flashing also works against repeated flicker.
+  Build 3, 2026-12-29: Windows 9C1BDF7E, Steam Deck C061356D
     New: a settings menu in the game (Select + L3); an option for reduced
     flashing, off by default; colours of the title screen.
   Build 2, 2026-12-29: first Steam Deck version, no code made from the game.
@@ -58,13 +60,15 @@ REDUCED FLASHING
   for people with photosensitive epilepsy. Small flashes stay.
 
 CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
-  Title, pilot choice, map, shop and part of the first mission. Windows holds 60
+  Title, pilot choice, map, shop and the whole first mission with its boss
+  (on Ubuntu), with the same picture as the Snes9x emulator at the points
+  compared. Windows holds 60
   pictures a second in the normal graphics mode. The settings menu, by script:
   open, change, close, and the choice is kept for the next start.
 
 NOT CHECKED YET
   The start window, a real controller, how it sounds, save states, rewind, and
-  the game after the first mission. Not compared with an emulator.
+  the game after the first mission.
 
 CREDITS AND LICENCE
   Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The

@@ -13,16 +13,17 @@ A side-scrolling shooter by Capcom, running as a native program.
 
 ## Status
 
-**Build 3, 2026-12-29 (Steam Deck and Windows).** Checked by script on Ubuntu and
-Windows: intro, title screen, target map, shop, and part of the first mission
-(flying, shooting, scoring, losing a plane, back to the map), with sound being
-produced. No missing-code errors in those runs. Compared with Mesen and Snes9x
+**Build 4, 2026-12-29 (Steam Deck and Windows).** Checked by script on Ubuntu:
+intro, title screen, target map, shop, and the whole first mission with its boss,
+with sound being produced; the first part also on Windows. No missing-code errors in those runs. Compared with Mesen and Snes9x
 over the first 70 seconds: same picture and sound, apart from fade rounding and
-one frame of loading time.
+one frame of loading time; and with Snes9x at 14 points of the first mission:
+same picture.
 
 **Settings menu:** Select + L3, Esc or Insert. **Reduced flashing** is on its
-ACCESSIBILITY page and off by default. In the part of the first mission that
-was measured it removed the one large flash. It is no guarantee for people with
+ACCESSIBILITY page and off by default. In the first mission
+it softens the red flash when the plane is hit and the yellow flashes of the boss;
+fades, menus and scene changes look the same. It is no guarantee for people with
 photosensitive epilepsy, and small flashes stay.
 
 Not checked yet: the rest of the game, a real Steam Deck, the start window and a real controller.
