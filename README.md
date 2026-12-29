@@ -13,15 +13,15 @@ A side-scrolling shooter by Capcom, running as a native program.
 
 ## Status
 
-**First playable build, 2026-12-28 (Linux).** Checked by script, without a
-window: intro, title screen, target map, shop, and part of the first mission
+**Build 2, 2026-12-29 (Steam Deck and Windows).** Checked by script on Ubuntu and
+Windows: intro, title screen, target map, shop, and part of the first mission
 (flying, shooting, scoring, losing a plane, back to the map), with sound being
 produced. No missing-code errors in those runs.
 
 Not checked yet: the rest of the game, a comparison of picture and sound
-against an emulator, a real window and controller, and a Windows build. Almost
-all game code still runs in the framework's interpreter; little of it is
-native so far.
+against an emulator, a real Steam Deck, the start window and a real controller.
+These builds run all game code in the framework's interpreter, so they hold no
+code made from the game. How they are built: [docs/BUILD.md](docs/BUILD.md).
 
 ## ROM identity
 
