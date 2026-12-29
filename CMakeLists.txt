@@ -134,3 +134,40 @@ target_include_directories(UNSquadronSNESRecomp PRIVATE
 
 # Netplay is not built into this target.
 # No multitap: two seats, one controller per port.
+
+
+# ---------------------------------------------------------------------------
+# PlayStation Vita (.vpk for VitaShell). vita-port branch. The game reads its
+# ROM, saves, config and mods from ux0:/data/unsquadron-recomp/; no game data
+# is bundled in the .vpk. Build with:
+#   cmake -S . -B build-vita -G Ninja \
+#     -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake -DVITA=1
+# See docs/BRINGUP-VITA.md.
+if(VITA)
+    include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
+    set(_v ${CMAKE_SOURCE_DIR}/res/vita)
+    target_link_options(UNSquadronSNESRecomp PRIVATE -Wl,-q)
+    target_link_libraries(UNSquadronSNESRecomp PRIVATE ScePower_stub)
+    vita_create_self(eboot.bin UNSquadronSNESRecomp UNSAFE)
+    # Vita wants "XX.YY": YY = minor*10 + patch so each release reads as newer.
+    string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _ "${GAME_RELEASE_VERSION}")
+    set(_vmaj "${CMAKE_MATCH_1}")
+    set(_vpatch "${CMAKE_MATCH_4}")
+    if(_vpatch STREQUAL "")
+        set(_vpatch 0)
+    endif()
+    math(EXPR _vmin "${CMAKE_MATCH_2} * 10 + ${_vpatch}")
+    if(_vmaj LESS 10)
+        set(_vmaj "0${_vmaj}")
+    endif()
+    if(_vmin LESS 10)
+        set(_vmin "0${_vmin}")
+    endif()
+    vita_create_vpk(UNSquadron-Recomp.vpk UNSQ00001 eboot.bin
+        VERSION ${_vmaj}.${_vmin}
+        NAME "U.N. Squadron"
+        FILE ${_v}/sce_sys/icon0.png sce_sys/icon0.png
+             ${_v}/sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png
+             ${_v}/sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
+             ${_v}/sce_sys/livearea/contents/template.xml sce_sys/livearea/contents/template.xml)
+endif()
