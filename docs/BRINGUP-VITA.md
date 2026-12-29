@@ -196,3 +196,18 @@ The `.vpk` contains **only** recompiled code + host + Live-Area art. No ROM, no 
 - U.N. Squadron (c) Capcom — not included; players bring their own ROM.
 - The U.N. Squadron port glue and this recipe were built with Claude (Anthropic)
   under the maintainer's supervision.
+
+---
+## Build status (live)
+- **2026-12-29:** VitaSDK **installed & verified** at `~/vitasdk` (arm-vita-eabi-gcc 15.2.0,
+  SDL2-vita `libSDL2.a`, `vita-pack-vpk`, `$VITASDK/share/vita.toolchain.cmake`). On the Director tools list.
+- The full Vita delta (sections 2a-2f) is **staged and committed** on `vita-port` branches in an
+  isolated worktree `~/uns-vita` (superproject + its own snesrecomp/recomp-ui clones), so the shared
+  `~/UNSquadronSNESRecomp` checkout used by the main U.N. Squadron session is untouched. Includes the
+  recomp-ui `test_hidden` fix and the `launcher_picker.c` console guard.
+- **Testing:** the user has a homebrew (HENkaku/Enso) PS Vita and can side-load+run the VPK on real
+  hardware later (cannot test on Windows). So real-hardware validation is the acceptance path; an
+  emulator smoke-test is optional.
+- **Next:** first cross-compile (queued at the WSL Director). On build: resolve any remaining POSIX/GL
+  gaps, add the post-config `g_config.output_method = kOutputMethod_SDL` override (field exists upstream),
+  package + verify the `.vpk`, then measure speed.
