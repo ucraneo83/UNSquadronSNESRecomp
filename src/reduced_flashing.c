@@ -22,31 +22,10 @@ static uint8_t *s_picture;       /* ordinary memory: the target may be a texture
 static size_t s_capacity;
 static int s_frame = -1, s_width, s_height;
 
-/* The filter never forgets the direction of the last big change in brightness, so a lasting cut long after an
- * opposite one was taken for a flash and faded for up to 35 frames (found by the MGS project). After 45 calm
- * frames it starts afresh; the calm picture is given to it again at once, so the next flash is still caught. */
-enum { kCalmFrames = 45 };
-static int s_calm;
-
-/* The filter limits each step, not the whole swing, so slower flicker (3 to 10 flashes a second) stayed visible.
- * While the picture flickers it gets a much smaller step (flash_flicker.h, from Quintet Enhanced Recomp). */
+/* The filter with Quintet Enhanced Recomp's helper in front (flash_flicker.h): a much smaller step while the
+ * picture flickers, and old changes of brightness are forgotten, so that lasting cuts do not fade. */
 static FlashFlicker s_flicker;
 static int s_limit = kRecompFlashGuardStandard;
-
-static int soften(uint8_t *picture, int width, int height, size_t row) {
-    const int flicker = FlashFlicker_Frame(&s_flicker, picture, width, height, row);
-    recomp_flash_guard_set_limit(s_guard, flicker && s_limit > kFlickerStep ? kFlickerStep : s_limit);
-    if (recomp_flash_guard_apply(s_guard, picture, width, height, row)) {
-        s_calm = 0;
-        return 1;
-    }
-    if (++s_calm >= kCalmFrames) {
-        s_calm = 0;
-        recomp_flash_guard_reset(s_guard);
-        (void)recomp_flash_guard_apply(s_guard, picture, width, height, row);
-    }
-    return 0;
-}
 
 static int draw_frame(uint8_t *dst, size_t pitch, const uint8_t *field,
                       int width, int height, double alpha) {
@@ -64,7 +43,7 @@ static int draw_frame(uint8_t *dst, size_t pitch, const uint8_t *field,
      * filter counts frames, so it must see each one once. */
     if (s_frame != snes_frame_counter || s_width != width || s_height != height) {
         memcpy(s_picture, field, bytes);
-        soften(s_picture, width, height, row);
+        (void)FlashFlicker_Apply(&s_flicker, s_guard, s_limit, s_picture, width, height, row);
         s_frame = snes_frame_counter;
         s_width = width;
         s_height = height;
@@ -78,7 +57,6 @@ static int draw_frame(uint8_t *dst, size_t pitch, const uint8_t *field,
 void ReducedFlashingForget(void) {
     recomp_flash_guard_reset(s_guard);
     memset(&s_flicker, 0, sizeof s_flicker);
-    s_calm = 0;
     s_frame = -1;
 }
 
