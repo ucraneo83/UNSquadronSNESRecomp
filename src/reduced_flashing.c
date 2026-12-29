@@ -21,6 +21,25 @@ static uint8_t *s_picture;       /* ordinary memory: the target may be a texture
 static size_t s_capacity;
 static int s_frame = -1, s_width, s_height;
 
+/* The filter never forgets the direction of the last big change in brightness, so a lasting cut long after an
+ * opposite one was taken for a flash and faded for up to 35 frames (found by the MGS project). After 45 calm
+ * frames it starts afresh; the calm picture is given to it again at once, so the next flash is still caught. */
+enum { kCalmFrames = 45 };
+static int s_calm;
+
+static int soften(uint8_t *picture, int width, int height, size_t row) {
+    if (recomp_flash_guard_apply(s_guard, picture, width, height, row)) {
+        s_calm = 0;
+        return 1;
+    }
+    if (++s_calm >= kCalmFrames) {
+        s_calm = 0;
+        recomp_flash_guard_reset(s_guard);
+        (void)recomp_flash_guard_apply(s_guard, picture, width, height, row);
+    }
+    return 0;
+}
+
 static int draw_frame(uint8_t *dst, size_t pitch, const uint8_t *field,
                       int width, int height, double alpha) {
     const size_t row = (size_t)width * 4, bytes = row * (size_t)height;
@@ -37,7 +56,7 @@ static int draw_frame(uint8_t *dst, size_t pitch, const uint8_t *field,
      * filter counts frames, so it must see each one once. */
     if (s_frame != snes_frame_counter || s_width != width || s_height != height) {
         memcpy(s_picture, field, bytes);
-        recomp_flash_guard_apply(s_guard, s_picture, width, height, row);
+        soften(s_picture, width, height, row);
         s_frame = snes_frame_counter;
         s_width = width;
         s_height = height;
@@ -50,6 +69,7 @@ static int draw_frame(uint8_t *dst, size_t pitch, const uint8_t *field,
 /* Reset, a loaded state: the picture before is not the one before this one. */
 void ReducedFlashingForget(void) {
     recomp_flash_guard_reset(s_guard);
+    s_calm = 0;
     s_frame = -1;
 }
 
