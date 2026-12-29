@@ -262,3 +262,10 @@ copies in `patches/vita/`):
 **Not yet done:** run on real Vita hardware (user has a homebrew Vita); measure
 speed (interpreter-heavy → the key viability question); real Live-Area art;
 optional clean interpreter-only/setup-host variant for free distribution.
+
+### Required notices (PolyForm NC 1.0.0, carried from Babel Recomp)
+The Vita host is adapted from https://github.com/mrOt4/babel-recomp (mr0ta). Its
+LICENSE requires these to travel with copies (also in the repo `NOTICE`):
+  Required Notice: Copyright (c) 2026 mr0ta (Babel Recomp, the Illusion of Gaia port)
+  Required Notice: Copyright (c) 2026 Matthew Stanley (project scaffold and the snesrecomp framework)
+Note: the UNSquadronSNESRecomp repo is PUBLIC; a pushed vita-port branch is visible to anyone.

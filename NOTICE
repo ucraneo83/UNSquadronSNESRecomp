@@ -1,0 +1,25 @@
+NOTICE - third-party required notices
+=====================================
+
+This project's PlayStation Vita host
+(snesrecomp/runner/src/desktop/vita_host.c) is adapted from the Babel Recomp
+project (the Illusion of Gaia port) by mr0ta:
+
+  https://github.com/mrOt4/babel-recomp
+
+which is distributed under the PolyForm Noncommercial License 1.0.0. Its
+required notices are reproduced here and must travel with any copy:
+
+  Required Notice: Copyright (c) 2026 mr0ta (Babel Recomp, the Illusion of Gaia port)
+  Required Notice: Copyright (c) 2026 Matthew Stanley (project scaffold and the snesrecomp framework)
+
+The snesrecomp framework (https://github.com/RetroPortingToolKit/snesrecomp)
+and recomp-ui (https://github.com/mstan/recomp-ui) carry their own licences and
+third-party attributions; see snesrecomp/LICENSE and
+snesrecomp/THIRD_PARTY_ATTRIBUTION.md.
+
+What this project adds (the U.N. Squadron port glue and the Vita build recipe)
+was built with Claude, from Anthropic, under the maintainer's supervision.
+
+U.N. Squadron belongs to its rights holders; no claim is made over the game,
+and no game data is distributed here.

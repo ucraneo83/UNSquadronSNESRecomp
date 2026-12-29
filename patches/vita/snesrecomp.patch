@@ -96,10 +96,17 @@ index 21d22c2b..c3cfff03 100644
      SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 diff --git a/runner/src/desktop/vita_host.c b/runner/src/desktop/vita_host.c
 new file mode 100644
-index 00000000..e125dca1
+index 00000000..7c2904d0
 --- /dev/null
 +++ b/runner/src/desktop/vita_host.c
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,106 @@
++/* Adapted for U.N. Squadron from the PlayStation Vita host of the Babel Recomp
++ * project (the Illusion of Gaia port) by mr0ta -- https://github.com/mrOt4/babel-recomp
++ * -- with the data directory renamed to ux0:/data/unsquadron-recomp/. That project
++ * is under the PolyForm Noncommercial License 1.0.0; its required notices travel here:
++ *   Required Notice: Copyright (c) 2026 mr0ta (Babel Recomp, the Illusion of Gaia port)
++ *   Required Notice: Copyright (c) 2026 Matthew Stanley (project scaffold and the snesrecomp framework)
++ */
 +/* vita_host.c -- PlayStation Vita start-up.
 + *
 + * Everything the game reads "beside the executable" lives in

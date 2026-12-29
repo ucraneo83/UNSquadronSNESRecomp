@@ -121,6 +121,9 @@ Single player.
 - [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) and
   [recomp-ui](https://github.com/mstan/recomp-ui) by their authors: the
   recompiler, the SNES runtime, the launcher and this project's template.
+- The PlayStation Vita host is adapted from [Babel Recomp](https://github.com/mrOt4/babel-recomp)
+  (the Illusion of Gaia port) by mr0ta, under PolyForm Noncommercial 1.0.0; its
+  required notices are in [`NOTICE`](NOTICE).
 - What this project adds to them was built with Claude, from Anthropic, under
   the maintainer's supervision.
 - U.N. Squadron belongs to its rights holders. No claim is made over the game.
