@@ -35,9 +35,11 @@
 #include "game_rtl.h"
 
 #include "beam_frame_driver.h"
+#include "god_mode.h"
 
 void GameRunOneFrame(void)
 {
+    GodMode_BeforeFrame();
     snes_beam_frame_driver_run_frame();
 }
 

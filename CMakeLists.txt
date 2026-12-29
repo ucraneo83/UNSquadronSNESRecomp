@@ -42,6 +42,7 @@ add_executable(UNSquadronSNESRecomp
     src/host_contract.c
     src/game_rtl.c
     src/reduced_flashing.c
+    src/god_mode.c
     src/quintet_menu.c
     src/gen_stubs.c
 )

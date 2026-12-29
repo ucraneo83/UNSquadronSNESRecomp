@@ -14,6 +14,7 @@
 #include "flash_flicker.h"
 #include "recomp_launcher.h"
 #include "quintet_menu.h"
+#include "god_mode.h"
 
 extern int snes_frame_counter;
 
@@ -115,13 +116,19 @@ static const QmItem kItems[] = {
     { .kind = kQm_Choice, .label = "STRENGTH", .help = "HOW MUCH THEY ARE SOFTENED", .get = get_strength, .set = set_strength,
       .choices = kStrength, .count = 2 },
 };
+/* GAME OPTIONS */
+static const QmItem kTesting[] = {
+    { .kind = kQm_Header, .label = "TESTING" },
+    { .kind = kQm_Toggle, .label = "GOD MODE", .help = "NOTHING CAN HIT THE PLANE", .get = GodMode_Get, .set = GodMode_Set },
+};
 /* Colours of the game's title screen; the stripes are ours. */
 static const QmPalette kTitleScreen = {
     .bg = 0xFF000000u, .stripe = 0xFF0B0B12u, .row = 0xFF730000u, .edge = 0xFF0063C6u, .text = 0xFFF7F7F7u,
     .line = 0xFF848494u, .dim = 0xFFB5B5C6u, .title = 0xFFF7F752u, .selected = 0xFFF7F752u, .value = 0xFFD69400u,
     .on = 0xFF84E700u, .warn = 0xFFF7F752u, .shadow = 0xFF000000u,
 };
-const QmGame kMenuGame = { .ini = "menu.ini", .palette = &kTitleScreen, .access_items = kItems, .n_access_items = 2 };
+const QmGame kMenuGame = { .ini = "menu.ini", .palette = &kTitleScreen, .access_items = kItems, .n_access_items = 2,
+    .items = kTesting, .n_items = 2, .ini_key = GodMode_IniKey, .ini_write = GodMode_IniWrite };
 
 SNES_MOD_CONSTRUCTOR(register_reduced_flashing) {
     (void)snes_mod_register_reset_callback(disable);

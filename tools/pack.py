@@ -21,7 +21,9 @@ readme=f'''U.N. SQUADRON - PC AND STEAM DECK PORT
 ======================================
 
 Builds (CRC32 of the program)
-  Build 4, 2026-12-29: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
+  Build 5, 2026-12-29: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
+    New: God mode for quick test runs, off by default.
+  Build 4, 2026-12-29: Windows 91378569, Steam Deck 0095C5E5
     New: reduced flashing also works against repeated flicker.
   Build 3, 2026-12-29: Windows 9C1BDF7E, Steam Deck C061356D
     New: a settings menu in the game (Select + L3); an option for reduced
@@ -53,6 +55,10 @@ CONTROLS
   Keyboard: arrows, Z = B, X = A, A = Y, S = X, C = L, V = R, Enter = Start,
   right Shift = Select. Tab fast forward, Alt+Enter full screen.
 
+GOD MODE (FOR TESTING)
+  Settings menu > GAME OPTIONS. Off by default. Nothing can hit the plane, so
+  no life is lost; weapons, money and power-ups work as usual.
+
 REDUCED FLASHING
   Settings menu > ACCESSIBILITY, or the Mods page of the start window. Off by
   default. It softens sudden flashes of the whole screen; during one, the
@@ -60,15 +66,17 @@ REDUCED FLASHING
   for people with photosensitive epilepsy. Small flashes stay.
 
 CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
-  Title, pilot choice, map, shop and the whole first mission with its boss
-  (on Ubuntu), with the same picture as the Snes9x emulator at the points
-  compared. Windows holds 60
+  Title, pilot choice, map, shop, buying a plane and weapons, and the first
+  four missions with their bosses (on Ubuntu, build 4), with the same picture
+  as the Snes9x emulator at the points compared. Save states (on Ubuntu): the
+  game goes on exactly as without them. God mode: on for the whole first
+  mission. Windows holds 60
   pictures a second in the normal graphics mode. The settings menu, by script:
   open, change, close, and the choice is kept for the next start.
 
 NOT CHECKED YET
-  The start window, a real controller, how it sounds, save states, rewind, and
-  the game after the first mission.
+  The start window, a real controller, how it sounds, rewind, build 5 on
+  Windows, and the game after the fourth mission.
 
 CREDITS AND LICENCE
   Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The
