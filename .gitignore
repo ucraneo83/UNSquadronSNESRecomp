@@ -26,3 +26,10 @@
 /input.ini
 
 .DS_Store
+
+# Android build output
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/app/build-native/
+/android/local.properties

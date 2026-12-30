@@ -26,3 +26,11 @@ with more functions added.
 `-DCMAKE_EXE_LINKER_FLAGS=-static`.
 
 `tools/pack.py` packs both and stops if it finds ROM bytes or private details.
+
+**Android** (`android/`): the same game code as a library in a small app, which asks for the ROM, draws touch
+buttons and keeps the moment when it goes to the background. With the engine patch applied and the NDK (r27 or
+later), the Android SDK 34, a JDK 17 and gradle 8.7 at hand:
+
+    ANDROID_NDK_HOME=... SDL3_SRC=... BUILD_NUMBER=6 ROM=... bash android/build_apk.sh OUT.apk
+
+The APK holds no ROM and no code made from the game; `android/check_apk.py` stops the build otherwise.

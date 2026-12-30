@@ -27,6 +27,9 @@
 
 #include "game_host.h"
 #include "quintet_menu.h"
+#ifdef __ANDROID__
+#include "android_app.h"
+#endif
 #include "game_rtl.h"
 #include "snesrecomp_rom_identity.h"  /* generated from rom_identity.txt */
 
@@ -44,7 +47,14 @@
 #endif
 
 extern const QmGame kMenuGame;
-static void MenuFrame(const SnesDesktopHostFrameStats *stats) { (void)stats; Qm_Frame(); }
+static void MenuFrame(const SnesDesktopHostFrameStats *stats)
+{
+    (void)stats;
+    Qm_Frame();
+#ifdef __ANDROID__
+    AndroidApp_Frame();
+#endif
+}
 
 SnesDesktopHostGame g_game_host = {
     .display_name        = "U.N. Squadron",
@@ -64,10 +74,15 @@ SnesDesktopHostGame g_game_host = {
     /* The settings menu: Select + L3, Escape or Insert. */
     .after_run_frame     = MenuFrame,
     .menu_hotkey         = SDLK_INSERT,
+#ifdef __ANDROID__
+    .menu_open           = AndroidApp_MenuOpen,
+    .menu_panel          = AndroidApp_MenuPanel,
+#else
     .menu_open           = Qm_Open,
+    .menu_panel          = Qm_Panel,
+#endif
     .menu_is_open        = Qm_IsOpen,
     .menu_event          = Qm_Event,
-    .menu_panel          = Qm_Panel,
 };
 
 #ifndef __ANDROID__
@@ -76,5 +91,9 @@ SnesDesktopHostGame g_game_host = {
 int main(int argc, char **argv)
 {
     Qm_Install(&kMenuGame);
-    return snesrecomp_desktop_main(&g_game_host, argc, argv);
+    const int result = snesrecomp_desktop_main(&g_game_host, argc, argv);
+#ifdef __ANDROID__
+    AndroidApp_Ended();
+#endif
+    return result;
 }

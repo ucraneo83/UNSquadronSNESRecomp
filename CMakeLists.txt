@@ -36,7 +36,15 @@ set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
     "Mod package loader + trusted plugins (required for every title)" FORCE)
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 
-add_executable(UNSquadronSNESRecomp
+# On Android the game is a library that SDL's activity loads (android/build_apk.sh); elsewhere a program.
+if(ANDROID)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    add_library(UNSquadronSNESRecomp SHARED src/android_app.c)
+    set_target_properties(UNSquadronSNESRecomp PROPERTIES OUTPUT_NAME main)
+else()
+    add_executable(UNSquadronSNESRecomp)
+endif()
+target_sources(UNSquadronSNESRecomp PRIVATE
     ${SNESRECOMP_RUNNER_SOURCES}
     src/main.c
     src/host_contract.c
@@ -105,7 +113,9 @@ snesrecomp_target_desktop_host(UNSquadronSNESRecomp)
 # rom.cfg (the ROM the wizard set this project up from; git-ignored) is
 # staged beside the executable when none is there yet, so the first launch
 # opens on that dump rather than asking for one.
-snesrecomp_target_rom_cache(UNSquadronSNESRecomp)
+if(NOT ANDROID)
+    snesrecomp_target_rom_cache(UNSquadronSNESRecomp)
+endif()
 
 # Shared Dear ImGui pre-boot launcher (ROM picker, verification, display /
 # audio / input settings). Self-contained: it brings its own ImGui, GL link and

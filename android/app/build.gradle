@@ -1,0 +1,46 @@
+// The app around the game: the native library is built beforehand by build_apk.sh, which also names the
+// SDL source tree (-PsdlDir=...) whose Java part is compiled in here, so both halves are the same SDL.
+plugins {
+    id 'com.android.application'
+}
+
+def sdlDir = project.findProperty('sdlDir') ?: ''
+
+android {
+    namespace 'recomp.unsquadron'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'recomp.unsquadron'
+        minSdk 24
+        targetSdk 34
+        versionCode((project.findProperty('buildNumber') ?: '1') as int)
+        versionName((project.findProperty('buildName') ?: 'dev') as String)
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += "${sdlDir}/android-project/app/src/main/java"
+            jniLibs.srcDirs = ['build-native/jniLibs']
+            assets.srcDirs = ['build-native/assets']
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Signed with this machine's own debug key: enough to install by hand, and updates install over it.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

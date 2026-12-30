@@ -1,0 +1,11 @@
+U.N. SQUADRON ReComp for Android
+
+The game is not included. This app plays your own ROM: U.N. Squadron (USA), CRC32 231F0F67. A copy of it stays in the app's private folder and is removed with the app.
+
+Touch: MENU opens the settings, SAVES the save states. In the settings, B chooses and A goes back. The buttons disappear while a controller is used and come back when you touch the screen.
+Controller: same places as on the Super Nintendo. Settings: Select + L3. Save states: Select + R. Rewind: Select + R3.
+When you leave the app, the moment is saved and you can continue there.
+
+Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The settings menu comes from the Quintet Enhanced Recomp project; it grew out of Soul Blazer's by NineKain (PolyForm Noncommercial 1.0.0).
+What this project adds was built with Claude, from Anthropic, under the maintainer's supervision. Licence: PolyForm Noncommercial 1.0.0.
+U.N. Squadron belongs to its rights holders. No claim is made over the game.
