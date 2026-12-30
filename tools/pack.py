@@ -74,8 +74,8 @@ REDUCED FLASHING
 
 CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
   The whole game from power-on to the credits (on Ubuntu; missions 5 to 9 with
-  God mode on). Missions 1 to 4 give the same picture as the Mesen emulator at
-  all 654 points compared. Save states (on Ubuntu): the
+  God mode on). The nine missions up to the last boss give the same picture as
+  the Mesen emulator at all 1376 points compared. Save states (on Ubuntu): the
   game goes on exactly as without them. Windows holds 60
   pictures a second in the normal graphics mode. The settings menu, by script:
   open, change, close, and the choice is kept for the next start. Controllers

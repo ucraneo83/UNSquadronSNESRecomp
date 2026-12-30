@@ -20,9 +20,11 @@ missing-code errors. Missions 5 to 9 were run with God mode on. The first part w
 
 - **Mesen**, missions 1 to 4 on the same buttons: the same picture at 654 of 654 points, and the same lives, health,
   kills, plane position and boss health at 125 of 125 points.
-- **Snes9x**, missions 5 to 8: the same picture at the points compared, apart from the random places of the enemy
-  units on the target map (there Mesen agrees with this build, not with Snes9x). In mission 9 the recorded buttons
-  drift apart, so the last boss was fought separately in this build; the comparison with Mesen is still to do.
+- **Mesen**, missions 5 to 9 up to the last boss, on the same buttons with God mode on: the same picture at 722 of 722
+  points (709 dot for dot, 13 by one shade of colour). The last boss, the ending and the credits were played separately
+  in this build and are not compared with Mesen.
+- **Snes9x** puts the enemy units on the target map in other places and drifts apart in mission 9; Mesen agrees with this
+  build in both.
 - The submarine and convoy targets were played on Snes9x only.
 - Save states were loaded and played on: memory stays the same as without them.
 
@@ -45,8 +47,8 @@ photosensitive epilepsy, and small flashes stay.
 hit the plane. It changes nothing in the ROM; see `src/god_mode.c`.
 
 **Rewind** goes back to exactly the chosen moment: from there the whole work memory was the same as the first time on every
-frame compared (three tests, up to 354 frames back). **Sound** in 40-second pieces of missions 3, 5, 6, 7, 8 and 9 matches
-Snes9x in tone and loudness; the bosses of missions 4 and 6 are still to compare.
+frame compared (three tests, up to 354 frames back). **Sound** in 40-second pieces of missions 3 to 9, three
+bosses among them, matches Snes9x in tone and loudness.
 
 Not checked yet: the other two pilots, a real Steam Deck, the start window and a real controller.
 These builds run all game code in the framework's interpreter, so they hold no
