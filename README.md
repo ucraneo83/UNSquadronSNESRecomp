@@ -11,6 +11,10 @@ A side-scrolling shooter by Capcom, running as a native program.
 > this project, in the repository or in any release. The recompiled C is
 > generated locally from your own copy and is never committed.
 
+## AI disclosure
+
+What this project adds was written with Claude, an AI model from Anthropic, under the maintainer's supervision.
+
 ## Status
 
 **Build 7, 2026-12-30 (Steam Deck, Windows and Android).** In normal play the same as build 5, whose first 70 seconds it
