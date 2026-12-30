@@ -2,6 +2,7 @@
 # Build the Android app: bash android/build_apk.sh OUT.apk
 #   ANDROID_NDK_HOME  the NDK (r27 or later)          SDL3_SRC  the SDL source tree the other builds use
 #   ANDROID_HOME, JAVA_HOME and gradle on the PATH    JOBS      compiler processes (1)
+#   GRADLE_ARGS       for example --offline
 #   BUILD_NUMBER      shown as "build N"; must rise, or Android refuses the update
 #   ROM               optional: your ROM, to prove that no piece of it is in the APK
 # Needs the engine patch applied (docs/BUILD.md). No code made from the game goes in.
@@ -32,6 +33,6 @@ cp snesrecomp/LICENSE "$N/assets/licenses/LICENSE-snesrecomp.txt"
 cp recomp-ui/LICENSE "$N/assets/licenses/LICENSE-recomp-ui.txt"
 cp snesrecomp/THIRD_PARTY_ATTRIBUTION.md "$N/assets/licenses/THIRD_PARTY_ATTRIBUTION.txt"
 cp "$SDL3_SRC/LICENSE.txt" "$N/assets/licenses/LICENSE-SDL3.txt"
-(cd android && gradle --no-daemon -q assembleRelease -PsdlDir="$SDL3_SRC" -PbuildNumber="$BUILD_NUMBER" -PbuildName="build $BUILD_NUMBER")
+(cd android && gradle --no-daemon -q ${GRADLE_ARGS:-} assembleRelease -PsdlDir="$SDL3_SRC" -PbuildNumber="$BUILD_NUMBER" -PbuildName="build $BUILD_NUMBER")
 cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
 python3 "$ROOT/android/check_apk.py" "$OUT" ${ROM:+"$ROM"}
