@@ -50,7 +50,11 @@ hit the plane. It changes nothing in the ROM; see `src/god_mode.c`.
 frame compared (three tests, up to 354 frames back). **Sound** in 40-second pieces of missions 3 to 9, three
 bosses among them, matches Snes9x in tone and loudness.
 
-Not checked yet: the other two pilots, a real Steam Deck, the start window and a real controller.
+**The other two pilots** were each played through the first mission and the shop after it, with God mode on: the same
+picture as Mesen at 275 of 275 points for each. **Sleep and wake** (the Linux program stopped for 20 seconds and woken):
+it goes on at its usual speed, with sound. What to try on a real device: [docs/TESTING.md](docs/TESTING.md).
+
+Not checked yet: a real Steam Deck, the start window and a real controller.
 These builds run all game code in the framework's interpreter, so they hold no
 code made from the game. How they are built: [docs/BUILD.md](docs/BUILD.md).
 

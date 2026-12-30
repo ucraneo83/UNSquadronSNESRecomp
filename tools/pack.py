@@ -1,5 +1,5 @@
 # Pack build-win and build-deck from ~/uns-win (clean clone): python3 tools/pack.py OUT_DIR
-import sys,os,shutil,subprocess,zlib,tarfile,zipfile
+import re,sys,os,shutil,subprocess,zlib,tarfile,zipfile
 H=os.path.expanduser('~'); S=H+'/uns-win'; T=H+'/uns-roms/pk'; O=os.path.abspath(sys.argv[1])  # output folder
 shutil.rmtree(T,ignore_errors=True); os.makedirs(T); os.makedirs(O,exist_ok=True)
 crc=lambda p:'%08X'%zlib.crc32(open(p,'rb').read())
@@ -15,6 +15,9 @@ for plat,b,x in (('Windows','build-win',E+'.exe'),('SteamDeck','build-deck',E)):
     for y in ('assets','mods'): shutil.copytree(f'{S}/{b}/{y}',f'{d}/{y}')
     shutil.copy(f'{S}/{b}/{x}',d); q=f'{d}/{x}'
     if plat=='SteamDeck': subprocess.run(['strip',q],check=True); os.chmod(q,0o755)
+    if plat=='SteamDeck':   # SteamOS must be able to start it
+        t=subprocess.run(['objdump','-T',q],check=True,capture_output=True,text=True).stdout
+        new=max(tuple(map(int,v.split('.'))) for v in re.findall(r'GLIBC_([0-9.]+)',t)); print('newest glibc asked for:','.'.join(map(str,new))); assert new<=(2,35),new
     for a,t in (('LICENSE','LICENSE.txt'),('snesrecomp/LICENSE','LICENSE-snesrecomp.txt'),('recomp-ui/LICENSE','LICENSE-recomp-ui.txt'),('snesrecomp/THIRD_PARTY_ATTRIBUTION.md','THIRD_PARTY_ATTRIBUTION.txt')): shutil.copy(f'{S}/{a}',f'{d}/licenses/{t}')
     shutil.copy(H+'/uns-roms/sdl3-src/LICENSE.txt',f'{d}/licenses/LICENSE-SDL3.txt'); progs[plat]=crc(q)
 readme=f'''U.N. SQUADRON - PC AND STEAM DECK PORT
@@ -80,11 +83,11 @@ CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
   pictures a second in the normal graphics mode. The settings menu, by script:
   open, change, close, and the choice is kept for the next start. Controllers
   (on Ubuntu, with a pretend one): all buttons, changing them, dead zone,
-  unplugging, two at once.
+  unplugging, two at once. The other two pilots in the first mission. Rewind.
+  Sleep and wake (on Ubuntu): the game goes on, with sound.
 
 NOT CHECKED YET
-  The start window, a real controller, the sound by ear, and the other two
-  pilots.
+  A real Steam Deck, the start window, a real controller, the sound by ear.
 
 CREDITS AND LICENCE
   Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The
@@ -97,6 +100,7 @@ CREDITS AND LICENCE
   U.N. Squadron belongs to its rights holders. No claim is made over the game.
 '''
 open(O+'/UNSquadron-README.txt','w',newline='').write(readme.replace('\n','\r\n'))
+shutil.copy(os.path.dirname(os.path.abspath(__file__))+'/../docs/TESTING.md',O+'/UNSquadron-TESTING.md')
 for plat in progs:
     d=f'{T}/UNSquadron-{plat}'; shutil.copy(O+'/UNSquadron-README.txt',d+'/README.txt')
     for r,_,fs in os.walk(d):
