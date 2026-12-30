@@ -140,11 +140,19 @@ recomp_target_launcher_ui(UNSquadronSNESRecomp CONSOLE snes
 # project contributes no configuration (snesrecomp_codegen_host_autowire in
 # src/main.c). recomp-ui/src is on the include path because the host speaks
 # RecompLauncherCGameInfo.
-target_sources(UNSquadronSNESRecomp PRIVATE
-    ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c)
-target_include_directories(UNSquadronSNESRecomp PRIVATE
-    ${SNESRECOMP_ROOT}/host
-    ${RECOMP_UI_ROOT}/src)
+# Not on Android: a phone has no compiler, and the host leaves it out when its
+# header is not found.
+target_include_directories(UNSquadronSNESRecomp PRIVATE ${RECOMP_UI_ROOT}/src)
+if(ANDROID)
+    # The pinned launcher still calls this SDL function by its SDL2 name.
+    set_source_files_properties(
+        ${RECOMP_UI_ROOT}/src/common/backends/imgui/launcher_imgui.cpp PROPERTIES
+        COMPILE_DEFINITIONS SDL_AndroidGetInternalStoragePath_renamed_SDL_GetAndroidInternalStoragePath=SDL_GetAndroidInternalStoragePath)
+else()
+    target_sources(UNSquadronSNESRecomp PRIVATE
+        ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c)
+    target_include_directories(UNSquadronSNESRecomp PRIVATE ${SNESRECOMP_ROOT}/host)
+endif()
 
 # Netplay is not built into this target.
 # No multitap: two seats, one controller per port.

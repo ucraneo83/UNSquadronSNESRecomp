@@ -20,11 +20,13 @@ for abi in ${ABIS:-arm64-v8a}; do
         -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
         -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static \
         -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON \
+        -DRECOMP_PERSISTENCE_ZLIB=BUNDLED `# before API 28 the system one lacks uncompress2` \
         -DSNESRECOMP_INTERPRETER_ONLY=ON -DFETCHCONTENT_SOURCE_DIR_SDL3="$SDL3_SRC"
-    cmake --build "build-android/$abi" -j"${JOBS:-1}" --target UNSquadronSNESRecomp
+    cmake --build "build-android/$abi" -j"${JOBS:-1}" --target UNSquadronSNESRecomp -- -k 0
     lib=$(find "build-android/$abi" -name libmain.so | head -1)
+    names=$("$BIN/llvm-nm" -D --defined-only "$lib")   # whole first: grep -q on the pipe would end nm early
     for f in SDL_main JNI_OnLoad Java_recomp_unsquadron_GameActivity_nativeButtons Java_recomp_unsquadron_GameActivity_nativeMenu; do
-        "$BIN/llvm-nm" -D --defined-only "$lib" | grep -q " $f\$" || { echo "$f is missing in $lib"; exit 1; }
+        grep -q " $f\$" <<< "$names" || { echo "$f is missing in $lib"; exit 1; }
     done
     mkdir -p "$N/jniLibs/$abi"; "$BIN/llvm-strip" --strip-unneeded -o "$N/jniLibs/$abi/libmain.so" "$lib"
 done
