@@ -1,0 +1,25 @@
+wait 420
+down back
+wait 3
+later 200 up r3
+later 210 up back
+later 250 down left
+later 270 up left
+later 290 down left
+later 310 up left
+later 330 down left
+later 350 up left
+later 370 down left
+later 390 up left
+later 410 down left
+later 430 up left
+later 550 down south
+later 570 up south
+log before
+down r3
+mark open
+wait 1
+mark back
+log after
+wait 200
+log end

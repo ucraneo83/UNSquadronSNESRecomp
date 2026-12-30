@@ -44,7 +44,11 @@ photosensitive epilepsy, and small flashes stay.
 **God mode**, for quick test runs, is on the GAME OPTIONS page and off by default: nothing can
 hit the plane. It changes nothing in the ROM; see `src/god_mode.c`.
 
-Not checked yet: the other two pilots, rewind, sound after the first minutes, a real Steam Deck, the start window and a real controller.
+**Rewind** goes back to exactly the chosen moment: from there the whole work memory was the same as the first time on every
+frame compared (three tests, up to 354 frames back). **Sound** in 40-second pieces of missions 3, 5, 6, 7, 8 and 9 matches
+Snes9x in tone and loudness; the bosses of missions 4 and 6 are still to compare.
+
+Not checked yet: the other two pilots, a real Steam Deck, the start window and a real controller.
 These builds run all game code in the framework's interpreter, so they hold no
 code made from the game. How they are built: [docs/BUILD.md](docs/BUILD.md).
 

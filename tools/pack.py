@@ -83,7 +83,7 @@ CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
   unplugging, two at once.
 
 NOT CHECKED YET
-  The start window, a real controller, how it sounds, rewind, and the other two
+  The start window, a real controller, the sound by ear, and the other two
   pilots.
 
 CREDITS AND LICENCE

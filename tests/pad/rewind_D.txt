@@ -1,0 +1,27 @@
+wait 420
+down back
+wait 3
+later 200 up r3
+later 210 up back
+later 400 down left
+later 9000 up left
+later 9200 down return
+log before
+down r3
+mark open
+wait 1
+mark back
+log after
+wait 400
+down back
+down l3
+wait 10
+log settings still open
+up back
+up l3
+wait 20
+down east
+wait 8
+up east
+wait 20
+log closed

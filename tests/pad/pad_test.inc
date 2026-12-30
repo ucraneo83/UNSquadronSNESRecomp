@@ -11,7 +11,17 @@ static void pt_plug(void) {
     SDL_SetJoystickVirtualAxis(pt_pad, 4, -32768); SDL_SetJoystickVirtualAxis(pt_pad, 5, -32768);
     printf("PT pad %s\n", pt_pad ? "plugged" : "FAILED");
 }
+/* "later MS down|up B": from a timer, for the panels that have a loop of their own */
+static struct { int k, dn; } pt_l[64]; static int pt_ln; static FILE *pt_hf;
+static Uint32 SDLCALL pt_fire(void *u, SDL_TimerID id, Uint32 iv) { (void)id; (void)iv; int i = (int)(intptr_t)u;
+    if (pt_l[i].k == 15) { SDL_Event e = { 0 }; e.type = SDL_EVENT_KEY_DOWN; e.key.key = SDLK_RETURN; e.key.scancode = SDL_SCANCODE_RETURN; e.key.down = true; SDL_PushEvent(&e); return 0; }
+    SDL_SetJoystickVirtualButton(pt_pad, pt_l[i].k, pt_l[i].dn); return 0; }
 static void PtTick(void) {
+    if (!Qm_IsOpen() && getenv("PAD_HASH")) {      /* one line a frame: the whole work memory and the buttons */
+        static unsigned fr; FILE *hf = pt_hf; if (!hf) hf = pt_hf = fopen(getenv("PAD_HASH"), "w");
+        uint64_t h = 1469598103934665603ull; for (int i = 0; i < 0x20000; i++) h = (h ^ g_ram[i]) * 1099511628211ull;
+        fprintf(hf, "%u %016llx %04x %02x%02x\n", fr++, (unsigned long long)h, RtlGetPadState(0), g_ram[0x1011], g_ram[0x1014]); fflush(hf);
+    }
     if (!pt_init) { pt_init = 1; const char *p = getenv("PAD_SCRIPT"); pt_f = p ? fopen(p, "r") : NULL; if (pt_f) pt_plug(); }
     if (!pt_f || (pt_wait && pt_wait--)) return;
     char l[200], a[64]; int n, v;
@@ -28,6 +38,11 @@ static void PtTick(void) {
             char p[300]; snprintf(p, sizeof p, "%s/%s.ppm", getenv("PAD_OUT"), a); FILE *f = fopen(p, "wb");
             if (f && pt_px) { fprintf(f, "P6\n%d %d\n255\n", pt_w, pt_h); for (int i = 0; i < pt_w * pt_h; i++) { fputc(pt_px[i] >> 16, f); fputc(pt_px[i] >> 8, f); fputc(pt_px[i], f); } }
             if (f) fclose(f); continue;
+        }
+        if (!strncmp(l, "mark", 4)) { if (pt_hf) fprintf(pt_hf, "%s", l); continue; }
+        if (sscanf(l, "later %d %60s", &v, a) == 2 && pt_ln < 64) {
+            char b[64]; int q = 0; sscanf(l, "%*s %*d %*s %60s", b); while (q < 15 && strcmp(pt_n[q], b)) q++;
+            pt_l[pt_ln].k = q; pt_l[pt_ln].dn = !strcmp(a, "down"); SDL_AddTimer(v, pt_fire, (void *)(intptr_t)pt_ln++); continue;
         }
         int dn = !strncmp(l, "down ", 5), k = 0; sscanf(l, "%*s %60s", a);
         while (k < 15 && strcmp(pt_n[k], a)) k++;
