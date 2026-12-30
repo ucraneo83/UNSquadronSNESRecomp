@@ -25,6 +25,10 @@ missing-code errors. Missions 5 to 9 were run with God mode on. The first part w
 - The submarine and convoy targets were played on Snes9x only.
 - Save states were loaded and played on: memory stays the same as without them.
 
+**Android (first build, 2026-12-29):** an app for Android 7 or later on 64-bit ARM, with touch buttons and controller
+support; it asks for your own ROM. It builds and its contents were checked, but it has **not been run on a real Android
+device**, and its speed on a phone is unknown. How to build it: [docs/BUILD.md](docs/BUILD.md).
+
 **Settings menu:** Select + L3, Esc or Insert. **Reduced flashing** is on its
 ACCESSIBILITY page and off by default. In the first mission
 it softens the red flash when the plane is hit and the yellow flashes of the boss;
