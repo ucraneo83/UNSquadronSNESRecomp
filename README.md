@@ -13,7 +13,8 @@ A side-scrolling shooter by Capcom, running as a native program.
 
 ## Status
 
-**Build 5, 2026-12-29 (Steam Deck and Windows).** The game was played by script on Ubuntu from power-on
+**Build 7, 2026-12-30 (Steam Deck, Windows and Android).** In normal play the same as build 5, whose first 70 seconds it
+repeats exactly in picture and sound; the changes are in the controls. The following was checked with build 5. The game was played by script on Ubuntu from power-on
 to the credits: all nine missions of one route, with the shop, briefings, result screens, ending and staff roll, and no
 missing-code errors. Missions 5 to 9 were run with God mode on. The first part was also run on Windows.
 
@@ -25,11 +26,14 @@ missing-code errors. Missions 5 to 9 were run with God mode on. The first part w
 - The submarine and convoy targets were played on Snes9x only.
 - Save states were loaded and played on: memory stays the same as without them.
 
-**Android (first build, 2026-12-29):** an app for Android 7 or later on 64-bit ARM, with touch buttons and controller
-support; it asks for your own ROM. It builds and its contents were checked, but it has **not been run on a real Android
+**Controllers:** checked with a pretend controller, not a real one ([tests/pad](tests/pad)): all twelve buttons, changing
+them in the settings (kept after a restart), the dead zone, unplugging, and two controllers at once.
+
+**Android:** an app for Android 7 or later on 64-bit ARM, with touch buttons and controller
+support; it asks for your own ROM, as it is or in a zip. It builds and its contents were checked, but it has **not been run on a real Android
 device**, and its speed on a phone is unknown. How to build it: [docs/BUILD.md](docs/BUILD.md).
 
-**Settings menu:** Select + L3, Esc or Insert. **Reduced flashing** is on its
+**Settings menu:** Select + L3, Select + Start held for a second, Esc or Insert. **Reduced flashing** is on its
 ACCESSIBILITY page and off by default. In the first mission
 it softens the red flash when the plane is hit and the yellow flashes of the boss;
 fades, menus and scene changes look the same. The strongest flashing found is the battleship of mission 4: 8 flashes a
@@ -40,7 +44,7 @@ photosensitive epilepsy, and small flashes stay.
 **God mode**, for quick test runs, is on the GAME OPTIONS page and off by default: nothing can
 hit the plane. It changes nothing in the ROM; see `src/god_mode.c`.
 
-Not checked yet: the other two pilots, rewind, remapping, sound after the first minutes, a real Steam Deck, the start window and a real controller.
+Not checked yet: the other two pilots, rewind, sound after the first minutes, a real Steam Deck, the start window and a real controller.
 These builds run all game code in the framework's interpreter, so they hold no
 code made from the game. How they are built: [docs/BUILD.md](docs/BUILD.md).
 

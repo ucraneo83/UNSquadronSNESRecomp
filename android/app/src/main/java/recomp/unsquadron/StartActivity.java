@@ -76,7 +76,7 @@ public final class StartActivity extends Activity {
         boolean ready = rom(this).length() == Rom.SIZE;
         boolean paused = ready && GameActivity.resumeFile(this).isFile();
         if (note != null) message.setText(note);
-        else if (ready) message.setText("Select + L3, the Back key or the MENU button opens the settings in the game.");
+        else if (ready) message.setText("Settings in the game: Select + L3, or hold Select + Start for a second, or touch MENU.\nControls, Controller changes every button.");
         else message.setText("The game itself is not included. Choose your own ROM file:\nU.N. Squadron (USA), .sfc, .smc or .zip");
         if (paused) add("CONTINUE WHERE YOU LEFT OFF", true, this::play);
         if (ready) add(paused ? "START FROM THE BEGINNING" : "PLAY", !paused, () -> {

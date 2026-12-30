@@ -31,6 +31,9 @@
 #include "android_app.h"
 #endif
 #include "game_rtl.h"
+#include "common_rtl.h"
+#include "host_api.h"
+#include "snes_overlay_draw.h"
 #include "snesrecomp_rom_identity.h"  /* generated from rom_identity.txt */
 
 #ifndef __ANDROID__
@@ -47,10 +50,22 @@
 #endif
 
 extern const QmGame kMenuGame;
+
+/* Many small controllers have no stick to click, so Select + L3 is not enough: Select and Start held for a second
+ * open the settings too. Read after remapping, so it follows the player's own buttons. */
+static void MenuHold(void)
+{
+    static int held;
+    const uint32_t both = SNES_PAD_SELECT | SNES_PAD_START;
+    if ((RtlGetPadState(0) & both) != both) held = 0;
+    else if (++held == 60) snesrecomp_open_game_menu();
+}
+
 static void MenuFrame(const SnesDesktopHostFrameStats *stats)
 {
     (void)stats;
     Qm_Frame();
+    MenuHold();
 #ifdef __ANDROID__
     AndroidApp_Frame();
 #endif
@@ -71,7 +86,7 @@ SnesDesktopHostGame g_game_host = {
      * title without one. The path is exe-relative. */
     .sram_path           = "saves/save.srm",
     .on_reset            = ReducedFlashingForget,
-    /* The settings menu: Select + L3, Escape or Insert. */
+    /* The settings menu: Select + L3, Select + Start held, Escape or Insert. */
     .after_run_frame     = MenuFrame,
     .menu_hotkey         = SDLK_INSERT,
 #ifdef __ANDROID__

@@ -25,12 +25,13 @@ final class Rom {
     /** The bare game image, or null when this is not the game we know. */
     static byte[] find(InputStream in) throws IOException {
         byte[] all = readAll(in);
+        if (all == null) return null;
         if (all.length > 4 && all[0] == 'P' && all[1] == 'K' && all[2] == 3 && all[3] == 4) {
             try (ZipInputStream zip = new ZipInputStream(new java.io.ByteArrayInputStream(all))) {
                 for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
-                    String n = e.getName().toLowerCase(Locale.ROOT);
-                    if (e.isDirectory() || !(n.endsWith(".sfc") || n.endsWith(".smc"))) continue;
-                    byte[] rom = check(readAll(zip));
+                    // Every file counts, whatever its name; one that is too large is passed over.
+                    byte[] file = e.isDirectory() ? null : readAll(zip);
+                    byte[] rom = file == null ? null : check(file);
                     if (rom != null) return rom;
                 }
             }
@@ -54,11 +55,12 @@ final class Rom {
         if (!part.renameTo(target)) throw new IOException("cannot rename " + part.getName());
     }
 
+    /** Null when there is more than a ROM file can have. */
     private static byte[] readAll(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[65536];
         for (int n; (n = in.read(buffer)) > 0; ) {
-            if (out.size() + n > LIMIT) throw new IOException("file too large");
+            if (out.size() + n > LIMIT) return null;
             out.write(buffer, 0, n);
         }
         return out.toByteArray();

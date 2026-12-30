@@ -21,7 +21,12 @@ readme=f'''U.N. SQUADRON - PC AND STEAM DECK PORT
 ======================================
 
 Builds (CRC32 of the program)
-  Build 5, 2026-12-29: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
+  Build 7, 2026-12-30: Windows {progs['Windows']}, Steam Deck {progs['SteamDeck']}
+    New: Select + Start held for a second also opens the settings, for
+    controllers without a stick to click; L2 and R2 can be chosen as buttons;
+    a second controller also plays; the stick dead zone in the menu keeps
+    working after a restart. (Build 6 was for Android only.)
+  Build 5, 2026-12-29: Windows 7CC06AF0, Steam Deck 5CDEB5E9
     New: God mode for quick test runs, off by default.
   Build 4, 2026-12-29: Windows 91378569, Steam Deck 0095C5E5
     New: reduced flashing also works against repeated flicker.
@@ -48,9 +53,11 @@ WINDOWS
   warn about an unknown program.
 
 CONTROLS
-  Settings menu: Select + L3, or Esc or Insert. The game pauses behind it.
+  Settings menu: Select + L3, Select + Start held for a second, Esc or Insert.
+  The game pauses behind it.
   Save states: Select + R. Rewind: Select + R3. Buttons and keys can be
-  changed in the menu under CONTROLS.
+  changed in the menu under CONTROLS. If you picked one controller in the start
+  window, only that one plays.
   Controller: same places as on the Super Nintendo.
   Keyboard: arrows, Z = B, X = A, A = Y, S = X, C = L, V = R, Enter = Start,
   right Shift = Select. Tab fast forward, Alt+Enter full screen.
@@ -71,11 +78,13 @@ CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
   all 654 points compared. Save states (on Ubuntu): the
   game goes on exactly as without them. Windows holds 60
   pictures a second in the normal graphics mode. The settings menu, by script:
-  open, change, close, and the choice is kept for the next start.
+  open, change, close, and the choice is kept for the next start. Controllers
+  (on Ubuntu, with a pretend one): all buttons, changing them, dead zone,
+  unplugging, two at once.
 
 NOT CHECKED YET
-  The start window, a real controller, how it sounds, rewind,
-  changed buttons, and the other two pilots.
+  The start window, a real controller, how it sounds, rewind, and the other two
+  pilots.
 
 CREDITS AND LICENCE
   Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The

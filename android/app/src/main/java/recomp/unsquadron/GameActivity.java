@@ -99,9 +99,10 @@ public final class GameActivity extends SDLActivity {
 
     @Override
     protected void onDestroy() {
-        boolean end = isFinishing();
         super.onDestroy();
-        if (end) android.os.Process.killProcess(android.os.Process.myPid());   // our own ":game" process only
+        // Our own ":game" process only. SDL runs the C program once per process, so the next start needs a new one,
+        // also when Android closed this screen by itself; the moment was saved when it went to the background.
+        android.os.Process.killProcess(android.os.Process.myPid());
     }
 
     /** Buttons in the SNES order: B Y Select Start Up Down Left Right A X L R from bit 0. */

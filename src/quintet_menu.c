@@ -65,6 +65,12 @@ static int g_fps;
 static int g_deadzone;                       /* chosen here, percent; 0 = the launcher's value counts */
 static int g_dzbase;                         /* the launcher's value when it was chosen */
 static int g_dzlauncher, g_dzset = -1;       /* the launcher's value now; the raw value last put into g_config */
+/* The host keeps a value for all players and, once its settings are saved, one for each that goes before it. */
+static void DeadzoneSet(int percent) {
+  g_config.gamepad_deadzone = (percent * 32767 + 50) / 100;
+  for (int i = 0; i < kSnesHostPadSeats; i++) g_config.gamepad_deadzone_player[i] = g_config.gamepad_deadzone;
+}
+static int DeadzonePercent(void) { return (ConfigPlayerDeadzone(0) * 100 + 16383) / 32767; }
 
 /* The CRT filter needs a shader file and host calls this game does not have; its page is never reached. */
 static int g_crt[5] = { 70, 10, 10, 25, 110 };
@@ -134,12 +140,12 @@ void Qm_Frame(void) {
   if (open_at >= 0 && open_at-- == 0) snesrecomp_open_game_menu();
   Load();
   /* Two places set the stick: the launcher and this menu. The later choice counts. */
-  if (g_loaded && g_config.gamepad_deadzone != g_dzset) {
-    g_dzlauncher = (g_config.gamepad_deadzone * 100 + 16383) / 32767;
+  if (g_loaded && ConfigPlayerDeadzone(0) != g_dzset) {
+    g_dzlauncher = DeadzonePercent();
     if (g_deadzone > 0 && !g_dzbase && g_deadzone != 10 && g_deadzone != 25) { g_dzbase = g_dzlauncher; Qm_Save(); }   /* a file of an older build */
     if (g_deadzone > 0 && g_dzbase != g_dzlauncher) { g_deadzone = g_dzbase = 0; Qm_Save(); }
-    if (g_deadzone > 0) g_config.gamepad_deadzone = (g_deadzone * 32767 + 50) / 100;
-    g_dzset = g_config.gamepad_deadzone;
+    if (g_deadzone > 0) DeadzoneSet(g_deadzone);
+    g_dzset = ConfigPlayerDeadzone(0);
   }
 }
 
@@ -178,7 +184,7 @@ static const struct { const char *tok, *label; int btn; } kPad[] = {
   { "L3", "L3", kGamepadBtn_L3 }, { "R3", "R3", kGamepadBtn_R3 },
   { "Lb", "L1/LB", kGamepadBtn_L1 }, { "L1", "L1/LB", kGamepadBtn_L1 },
   { "Rb", "R1/RB", kGamepadBtn_R1 }, { "R1", "R1/RB", kGamepadBtn_R1 },
-  { "L2", "L2/LT", -1 }, { "R2", "R2/RT", -1 }, { "Guide", "GUIDE", -1 },
+  { "L2", "L2/LT", kGamepadBtn_L2 }, { "R2", "R2/RT", kGamepadBtn_R2 }, { "Guide", "GUIDE", -1 },
   { "A", "A/CROSS", kGamepadBtn_A }, { "B", "B/CIRCLE", kGamepadBtn_B },
   { "X", "X/SQUARE", kGamepadBtn_X }, { "Y", "Y/TRIANGLE", kGamepadBtn_Y },
 };
@@ -297,6 +303,7 @@ static struct {
   int hdx, hdy;                     /* held direction (d-pad / stick) */
   uint32_t hs, hl;
   int sx, sy;                       /* stick state */
+  int trig[2];                      /* L2, R2 pressed */
 } M;
 
 enum { MAIN_PICTURE, MAIN_WIDE, MAIN_ACCESS, MAIN_VOLUME, MAIN_CONTROLS, MAIN_GAME, MAIN_STATES, MAIN_RESET, MAIN_RESUME, MAIN_QUIT, MAIN_N };
@@ -381,9 +388,10 @@ static void Adjust(int d) {
     break;
   case SCR_CONTROLS:
     if (r == CTL_DEAD) {
-      g_deadzone = Clampi((g_config.gamepad_deadzone * 100 + 16383) / 32767 + d * 5, 5, 60);
+      g_deadzone = Clampi(DeadzonePercent() + d * 5, 5, 60);
       g_dzbase = g_dzlauncher;
-      g_dzset = g_config.gamepad_deadzone = (g_deadzone * 32767 + 50) / 100;
+      DeadzoneSet(g_deadzone);
+      g_dzset = ConfigPlayerDeadzone(0);
       Qm_Save();
     }
     break;
@@ -475,6 +483,7 @@ static void Move(int dx, int dy) {
 }
 
 static void BindKey(SDL_Scancode sc) {
+  if (sc == SDL_SCANCODE_UNKNOWN) return;   /* a touch button, not a key */
   const int idx = kKbIdx[M.capture];
   const SDL_Scancode old = keybinds_get_button(1, idx);
   for (int r = 0; r < NB; r++)           /* swap on conflict */
@@ -555,6 +564,12 @@ void Qm_Event(const SDL_Event *ev, int pad_button) {
     } else if (ax == SDL_CONTROLLER_AXIS_LEFTY && d != M.sy) {
       M.sy = d;
       if (d) { Move(0, d); SetHeld(0, d); } else M.hdy = 0;
+    } else if (ax == SDL_CONTROLLER_AXIS_TRIGGERLEFT || ax == SDL_CONTROLLER_AXIS_TRIGGERRIGHT) {
+      /* The triggers are axes, so a press is made here; the same limits as in the host. */
+      const int t = ax == SDL_CONTROLLER_AXIS_TRIGGERRIGHT, was = M.trig[t];
+      if (v >= 16000) M.trig[t] = 1; else if (v < 12000) M.trig[t] = 0;
+      if (M.trig[t] && !was && M.capture >= 0 && M.scr == SCR_PADS && SDL_GetTicks() - M.capture_t > 150)
+        BindPad(t ? kGamepadBtn_R2 : kGamepadBtn_L2);
     }
     break;
   }
@@ -763,12 +778,13 @@ static void DrawControls(void) {
   RowAt(CTL_KEYS, 34, "KEYBOARD", C_LIGHT); More(34);
   RowAt(CTL_PAD, 50, "CONTROLLER", C_LIGHT); More(50);
   RowAt(CTL_DEAD, 66, "STICK DEAD ZONE", C_LIGHT);
-  snprintf(b, sizeof b, "%d%%", (g_config.gamepad_deadzone * 100 + 16383) / 32767);
+  snprintf(b, sizeof b, "%d%%", DeadzonePercent());
   Choice(66, b, s == CTL_DEAD, C_BLUE);
   RowAt(CTL_BACK, 82, "BACK", C_LIGHT);
-  Text(24, 108, Tr("SHORTCUTS"), C_BLUE);
-  static const char *const cut[3][2] = { { "SAVE STATES", "SELECT + R" }, { "REWIND", "SELECT + R3" }, { "THIS MENU", "SELECT + L3" } };
-  for (int i = 0; i < 3; i++) { Text(24, 122 + 14 * i, Tr(cut[i][0]), C_DIM); TextR(122 + 14 * i, cut[i][1], C_DIM); }
+  Text(24, 104, Tr("SHORTCUTS"), C_BLUE);
+  static const char *const cut[4][2] = { { "SAVE STATES", "SELECT + R" }, { "REWIND", "SELECT + R3" }, { "THIS MENU", "SELECT + L3" },
+    { "OR HOLD", "SELECT + START" } };
+  for (int i = 0; i < 4; i++) { Text(24, 117 + 14 * i, Tr(cut[i][0]), C_DIM); TextR(117 + 14 * i, cut[i][1], C_DIM); }
   Footer(help[s]);
 }
 

@@ -23,6 +23,7 @@
 
 static uint32_t s_seen;      /* buttons at the menu's last look */
 static bool s_away;          /* in the background */
+static bool s_closing;       /* Android ends the app for good; nothing after this makes it "in front" again */
 
 static void MenuKey(SDL_Keycode key)
 {
@@ -61,7 +62,9 @@ static bool SDLCALL Watch(void *ud, SDL_Event *e)
         s_away = true;
         RtlWriteSram();
         RtlSaveSnapshot(RESUME_FILE);
-    } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
+    } else if (e->type == SDL_EVENT_TERMINATING) {
+        s_away = s_closing = true;
+    } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND && !s_closing) {
         s_away = false;
     }
     return true;
