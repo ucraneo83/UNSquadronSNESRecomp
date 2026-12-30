@@ -66,17 +66,16 @@ REDUCED FLASHING
   for people with photosensitive epilepsy. Small flashes stay.
 
 CHECKED (by script, on Ubuntu and Windows, not on a Steam Deck)
-  Title, pilot choice, map, shop, buying a plane and weapons, and the first
-  four missions with their bosses (on Ubuntu, build 4), with the same picture
-  as the Snes9x emulator at the points compared. Save states (on Ubuntu): the
-  game goes on exactly as without them. God mode: on for the whole first
-  mission. Windows holds 60
+  The whole game from power-on to the credits (on Ubuntu; missions 5 to 9 with
+  God mode on). Missions 1 to 4 give the same picture as the Mesen emulator at
+  all 654 points compared. Save states (on Ubuntu): the
+  game goes on exactly as without them. Windows holds 60
   pictures a second in the normal graphics mode. The settings menu, by script:
   open, change, close, and the choice is kept for the next start.
 
 NOT CHECKED YET
-  The start window, a real controller, how it sounds, rewind, and the
-  game after the fourth mission.
+  The start window, a real controller, how it sounds, rewind,
+  changed buttons, and the other two pilots.
 
 CREDITS AND LICENCE
   Built on snesrecomp and recomp-ui by their authors; SDL3 by its authors. The

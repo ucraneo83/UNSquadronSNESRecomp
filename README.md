@@ -13,23 +13,30 @@ A side-scrolling shooter by Capcom, running as a native program.
 
 ## Status
 
-**Build 5, 2026-12-29 (Steam Deck and Windows).** Checked by script on Ubuntu:
-intro, title screen, target map, shop, and the first four missions with their bosses (build 4),
-with sound being produced; the first part also on Windows. No missing-code errors in those runs. Compared with Mesen and Snes9x
-over the first 70 seconds: same picture and sound, apart from fade rounding and
-one frame of loading time; and with Snes9x at more than 100 points of the four missions:
-same picture. Save states were loaded and played on: memory stays the same as without them.
+**Build 5, 2026-12-29 (Steam Deck and Windows).** The game was played by script on Ubuntu from power-on
+to the credits: all nine missions of one route, with the shop, briefings, result screens, ending and staff roll, and no
+missing-code errors. Missions 5 to 9 were run with God mode on. The first part was also run on Windows.
+
+- **Mesen**, missions 1 to 4 on the same buttons: the same picture at 654 of 654 points, and the same lives, health,
+  kills, plane position and boss health at 125 of 125 points.
+- **Snes9x**, missions 5 to 8: the same picture at the points compared, apart from the random places of the enemy
+  units on the target map (there Mesen agrees with this build, not with Snes9x). In mission 9 the recorded buttons
+  drift apart, so the last boss was fought separately in this build; the comparison with Mesen is still to do.
+- The submarine and convoy targets were played on Snes9x only.
+- Save states were loaded and played on: memory stays the same as without them.
 
 **Settings menu:** Select + L3, Esc or Insert. **Reduced flashing** is on its
 ACCESSIBILITY page and off by default. In the first mission
 it softens the red flash when the plane is hit and the yellow flashes of the boss;
-fades, menus and scene changes look the same. It is no guarantee for people with
+fades, menus and scene changes look the same. The strongest flashing found is the battleship of mission 4: 8 flashes a
+second with the option off, 2 on Standard, 1 on Maximum. The smaller yellow blinks of the mission 6, 8 and 9 bosses
+are only softened. It is no guarantee for people with
 photosensitive epilepsy, and small flashes stay.
 
 **God mode**, for quick test runs, is on the GAME OPTIONS page and off by default: nothing can
 hit the plane. It changes nothing in the ROM; see `src/god_mode.c`.
 
-Not checked yet: the rest of the game, a real Steam Deck, the start window and a real controller.
+Not checked yet: the other two pilots, rewind, remapping, sound after the first minutes, a real Steam Deck, the start window and a real controller.
 These builds run all game code in the framework's interpreter, so they hold no
 code made from the game. How they are built: [docs/BUILD.md](docs/BUILD.md).
 
