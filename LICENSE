@@ -1,3 +1,14 @@
+# Scope of this licence
+
+This licence covers **only what this project adds**: the code, tools, tests and documents made for it.
+It does not cover, and grants no rights to, anything from anyone else (the original game and its data,
+disassemblies, decompilations, libraries, tools or other third-party code). Those keep their own terms,
+and where they have none, nothing here gives you any right to them. See README.md for credits.
+
+Required Notice: Copyright the UNSquadronSNESRecomp maintainer (https://github.com/ucraneo83/UNSquadronSNESRecomp)
+
+---
+
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
